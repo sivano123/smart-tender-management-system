@@ -1,0 +1,395 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    .chat-wrapper {
+        --chat-bg: #0d1117;
+        --chat-panel: rgba(13, 17, 23, 0.7);
+        --chat-line: rgba(255, 255, 255, 0.08);
+        --user-bubble: linear-gradient(135deg, var(--primary) 0%, #7ef0ff 100%);
+        --other-bubble: rgba(255, 255, 255, 0.04);
+        --text-main: #ffffff;
+        --text-muted: rgba(255, 255, 255, 0.5);
+        
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px 0;
+        min-height: calc(100vh - 120px);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .chat-wrapper::before {
+        content: "";
+        position: absolute;
+        top: -10%; left: -10%; width: 40%; height: 40%;
+        background: radial-gradient(circle, rgba(0, 210, 255, 0.05) 0%, transparent 70%);
+        filter: blur(40px);
+        z-index: -1;
+    }
+
+    .chat-main {
+        width: 100%;
+        max-width: 900px;
+        height: 85vh;
+        background: var(--chat-panel);
+        border: 1px solid var(--chat-line);
+        border-radius: 35px;
+        backdrop-filter: blur(30px) saturate(180%);
+        -webkit-backdrop-filter: blur(30px) saturate(180%);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 50px 100px rgba(0, 0, 0, 0.5);
+        animation: chatReveal 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    @keyframes chatReveal {
+        from { opacity: 0; transform: translateY(30px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .chat-header {
+        padding: 25px 35px;
+        background: rgba(255, 255, 255, 0.01);
+        border-bottom: 1px solid var(--chat-line);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .header-info h3 {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 6px;
+        letter-spacing: -0.5px;
+        color: #fff;
+    }
+
+    .participant-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+    }
+
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        background: #22c55e;
+        border-radius: 50%;
+        box-shadow: 0 0 10px #22c55e;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+    }
+
+    .btn-close {
+        color: var(--text-muted);
+        font-size: 1.8rem;
+        text-decoration: none;
+        transition: all 0.3s;
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+    }
+
+    .btn-close:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: #fff;
+        transform: rotate(90deg);
+    }
+
+    .messages-viewport {
+        flex: 1;
+        overflow-y: auto;
+        padding: 40px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        scroll-behavior: smooth;
+    }
+
+    .msg-group {
+        display: flex;
+        flex-direction: column;
+        max-width: 70%;
+        position: relative;
+        animation: msgIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.1) forwards;
+    }
+
+    @keyframes msgIn {
+        from { opacity: 0; transform: translateY(10px) scale(0.95); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .msg-group.me { align-self: flex-end; }
+    .msg-group.others { align-self: flex-start; }
+
+    .sender-name {
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    .me .sender-name { color: var(--primary); align-self: flex-end; }
+    .others .sender-name { color: var(--secondary); }
+
+    .bubble {
+        padding: 16px 22px;
+        font-size: 0.98rem;
+        line-height: 1.5;
+        position: relative;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .me .bubble {
+        background: var(--user-bubble);
+        color: #06111f;
+        border-radius: 24px 24px 4px 24px;
+        font-weight: 600;
+    }
+
+    .others .bubble {
+        background: var(--other-bubble);
+        color: #fff;
+        border: 1px solid var(--chat-line);
+        border-radius: 24px 24px 24px 4px;
+    }
+
+    .msg-footer {
+        display: flex;
+        gap: 8px;
+        margin-top: 6px;
+        font-size: 0.7rem;
+        color: var(--text-muted);
+    }
+
+    .me .msg-footer { justify-content: flex-end; }
+    .others .msg-footer { justify-content: flex-start; }
+
+    .input-dock {
+        padding: 25px 35px;
+        background: rgba(255, 255, 255, 0.01);
+        border-top: 1px solid var(--chat-line);
+    }
+
+    .input-bar {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--chat-line);
+        border-radius: 25px;
+        padding: 8px 10px 8px 24px;
+    }
+
+    .input-bar:focus-within {
+        background: rgba(255, 255, 255, 0.07);
+        border-color: var(--primary);
+        box-shadow: 0 0 25px rgba(0, 210, 255, 0.15);
+    }
+
+    .msg-input {
+        flex: 1;
+        background: transparent;
+        border: none;
+        color: #fff;
+        font-size: 1rem;
+        outline: none;
+        padding: 12px 0;
+    }
+
+    .btn-send {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        border: none;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        color: #06111f;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .btn-send:hover {
+        transform: scale(1.1) rotate(-15deg);
+    }
+
+    .empty-state {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        color: var(--text-muted);
+    }
+
+    /* Scrollbar */
+    .messages-viewport::-webkit-scrollbar { width: 6px; }
+    .messages-viewport::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+    }
+
+    /* Light Mode */
+    body.light-mode .chat-main { background: rgba(255, 255, 255, 0.95); }
+    body.light-mode .chat-wrapper {
+        --chat-line: rgba(0, 0, 0, 0.08);
+        --text-muted: rgba(0, 0, 0, 0.5);
+        --other-bubble: #f3f4f6;
+    }
+    body.light-mode .header-info h3 { color: #1e293b; }
+    body.light-mode .others .bubble { border: none; color: #1e293b; }
+    body.light-mode .msg-input { color: #1e293b; }
+</style>
+
+<div class="chat-wrapper">
+    <div class="chat-main">
+        <header class="chat-header">
+            <div class="header-info">
+                <h3>{{ tender.title }}</h3>
+                <div class="participant-info">
+                    <div class="status-dot"></div>
+                    <span>
+                        Chatting with: 
+                        {% if request.user == tender.user %}
+                            {{ tender.winner_detail.contractor_profile.user.username }} (Contractor)
+                        {% else %}
+                            {{ tender.user.username }} (Organization)
+                        {% endif %}
+                    </span>
+                    <span>•</span>
+                    <span>Live Consulting Room</span>
+                </div>
+            </div>
+            <a href="javascript:history.back()" class="btn-close">&times;</a>
+        </header>
+
+        <div class="messages-viewport" id="chat-viewport">
+            <!-- Messages fetched via AJAX -->
+             <div class="empty-state" id="initial-loader">
+                <i class="fas fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 20px;"></i>
+                <p>Initializing secure connection...</p>
+             </div>
+        </div>
+
+        <div class="input-dock">
+            <form id="chat-form" class="input-bar">
+                <input type="text" id="chat-input" class="msg-input" placeholder="Type your message..." required autocomplete="off">
+                <button type="submit" class="btn-send">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const viewport = document.getElementById('chat-viewport');
+    const input = document.getElementById('chat-input');
+    const chatForm = document.getElementById('chat-form');
+    let lastMessageId = 0;
+    let isFirstLoad = true;
+
+    async function fetchMessages() {
+        try {
+            const response = await fetch('{% url "get_chat_messages" tender.id %}');
+            const data = await response.json();
+            
+            if (isFirstLoad) {
+                document.getElementById('initial-loader').style.display = 'none';
+                if (data.messages.length === 0) {
+                    viewport.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-shield-alt" style="font-size: 3rem; margin-bottom: 20px; opacity: 0.2;"></i>
+                            <h3>Secure Room Ready</h3>
+                            <p>Send a message to start the consultation.</p>
+                        </div>
+                    `;
+                }
+                isFirstLoad = false;
+            }
+
+            renderMessages(data.messages);
+        } catch (error) {
+            console.error('Fetch error:', error);
+        }
+    }
+
+    function renderMessages(messages) {
+        const isAtBottom = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight < 150;
+        const newMsgs = messages.filter(m => m.id > lastMessageId);
+        
+        if (newMsgs.length === 0) return;
+
+        // If it's the very first batch, clear the empty state if it was there
+        if (lastMessageId === 0 && newMsgs.length > 0) {
+            const empty = viewport.querySelector('.empty-state');
+            if (empty) empty.remove();
+        }
+
+        newMsgs.forEach(msg => {
+            const div = document.createElement('div');
+            div.className = `msg-group ${msg.is_me ? 'me' : 'others'}`;
+            div.innerHTML = `
+                <span class="sender-name">${msg.is_me ? 'You' : msg.sender}</span>
+                <div class="bubble">${msg.content}</div>
+                <div class="msg-footer">
+                    <span>${msg.timestamp}</span>
+                    ${msg.is_me ? '<i class="fas fa-check-double" style="font-size: 0.6rem;"></i>' : ''}
+                </div>
+            `;
+            viewport.appendChild(div);
+            lastMessageId = Math.max(lastMessageId, msg.id);
+        });
+
+        if (isAtBottom || (lastMessageId === messages[messages.length-1].id && lastMessageId > 0 && messages.length <= newMsgs.length)) {
+            viewport.scrollTop = viewport.scrollHeight;
+        }
+    }
+
+    chatForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const content = input.value.trim();
+        if (!content) return;
+
+        input.value = '';
+        
+        try {
+            const formData = new FormData();
+            formData.append('content', content);
+            formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+            const response = await fetch('{% url "send_chat_message" tender.id %}', {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            
+            if (response.ok) {
+                fetchMessages(); // Refresh immediately
+            }
+        } catch (error) {
+            console.error('Send error:', error);
+        }
+    });
+
+    // Initial load and polling
+    fetchMessages();
+    setInterval(fetchMessages, 2500);
+</script>
+
+{% endblock %}

@@ -1,0 +1,761 @@
+{% extends 'base.html' %}
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    .projects-page {
+        position: relative;
+        isolation: isolate;
+        width: min(1240px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 44px 0 72px;
+        color: #e5edf7;
+    }
+
+    .projects-page::before,
+    .projects-page::after {
+        content: "";
+        position: fixed;
+        z-index: -2;
+        border-radius: 999px;
+        filter: blur(90px);
+        opacity: 0.42;
+        pointer-events: none;
+    }
+
+    .projects-page::before {
+        width: 440px;
+        height: 440px;
+        left: -120px;
+        top: 130px;
+        background: #10b981;
+    }
+
+    .projects-page::after {
+        width: 520px;
+        height: 520px;
+        right: -140px;
+        top: 340px;
+        background: #0ea5e9;
+    }
+
+    .particle-field {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background-image:
+            radial-gradient(circle, rgba(16, 185, 129, 0.20) 0 1px, transparent 1.6px),
+            radial-gradient(circle, rgba(56, 189, 248, 0.16) 0 1px, transparent 1.7px);
+        background-size: 86px 86px, 128px 128px;
+        mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 82%, transparent);
+        animation: drift 26s linear infinite;
+    }
+
+    .hero-panel,
+    .project-card,
+    .summary-card,
+    .sub-panel {
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.84), rgba(15, 23, 42, 0.56));
+        box-shadow: 0 24px 70px rgba(2, 6, 23, 0.32);
+        backdrop-filter: blur(22px);
+    }
+
+    .hero-panel {
+        position: relative;
+        overflow: hidden;
+        padding: clamp(24px, 4vw, 38px);
+        border-radius: 30px;
+        animation: rise 650ms ease both;
+    }
+
+    .hero-panel::before {
+        content: "";
+        position: absolute;
+        inset: -2px;
+        z-index: -1;
+        background:
+            radial-gradient(circle at 18% 0%, rgba(16, 185, 129, 0.24), transparent 34%),
+            radial-gradient(circle at 82% 0%, rgba(14, 165, 233, 0.24), transparent 32%);
+    }
+
+    .kicker,
+    .label {
+        color: #94a3b8;
+        font-size: 0.76rem;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .hero-panel h1 {
+        margin: 10px 0 12px;
+        font-size: clamp(2.25rem, 5vw, 4.4rem);
+        line-height: 0.98;
+        letter-spacing: 0;
+        color: #ffffff;
+    }
+
+    .hero-panel p {
+        max-width: 760px;
+        margin: 0;
+        color: #aab7c8;
+        font-size: 1.04rem;
+        line-height: 1.7;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin: 22px 0;
+    }
+
+    .summary-card {
+        min-height: 132px;
+        padding: 18px;
+        border-radius: 22px;
+        transition: transform 180ms ease, border-color 180ms ease;
+    }
+
+    .summary-card:hover,
+    .project-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(56, 217, 255, 0.34);
+    }
+
+    .summary-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        margin-bottom: 14px;
+        border-radius: 14px;
+        color: #ffffff;
+        background: linear-gradient(135deg, #10b981, #0f766e);
+    }
+
+    .summary-value {
+        color: #ffffff;
+        font-size: 1.58rem;
+        font-weight: 950;
+    }
+
+    .projects-grid {
+        display: grid;
+        gap: 22px;
+    }
+
+    .project-card {
+        overflow: hidden;
+        padding: 24px;
+        border-radius: 28px;
+        transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .project-card.completed {
+        border-color: rgba(34, 197, 94, 0.38);
+    }
+
+    .project-head {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 118px;
+        gap: 20px;
+        align-items: start;
+    }
+
+    .project-title {
+        margin: 8px 0 10px;
+        color: #ffffff;
+        font-size: clamp(1.35rem, 3vw, 2rem);
+        font-weight: 950;
+        line-height: 1.15;
+    }
+
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 12px;
+        border-radius: 999px;
+        color: #bbf7d0;
+        border: 1px solid rgba(34, 197, 94, 0.26);
+        background: rgba(34, 197, 94, 0.14);
+        font-size: 0.76rem;
+        font-weight: 950;
+    }
+
+    .progress-ring {
+        --score: 0%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 108px;
+        height: 108px;
+        border-radius: 50%;
+        color: #ffffff;
+        font-size: 1.18rem;
+        font-weight: 950;
+        background:
+            radial-gradient(circle at center, #111827 58%, transparent 59%),
+            conic-gradient(#22c55e var(--score), rgba(148, 163, 184, 0.20) 0);
+    }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 18px;
+    }
+
+    .detail-card,
+    .document-card,
+    .team-card,
+    .health-card {
+        padding: 14px;
+        border: 1px solid rgba(148, 163, 184, 0.14);
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.065);
+    }
+
+    .value {
+        margin-top: 5px;
+        color: #ffffff;
+        font-weight: 950;
+        overflow-wrap: anywhere;
+    }
+
+    .project-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(330px, 0.85fr);
+        gap: 16px;
+        margin-top: 18px;
+    }
+
+    .management-only-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sub-panel {
+        padding: 18px;
+        border-radius: 22px;
+    }
+
+    .panel-title {
+        margin: 0 0 14px;
+        color: #ffffff;
+        font-size: 1rem;
+        font-weight: 950;
+    }
+
+    .milestones,
+    .activity-list,
+    .document-grid,
+    .health-grid {
+        display: grid;
+        gap: 10px;
+    }
+
+    .milestone {
+        display: grid;
+        grid-template-columns: 32px minmax(0, 1fr);
+        gap: 10px;
+        align-items: center;
+        padding: 10px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.055);
+    }
+
+    .milestone-dot {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        color: #052e16;
+        background: #86efac;
+        font-weight: 950;
+    }
+
+    .milestone.active .milestone-dot {
+        color: #ffffff;
+        background: linear-gradient(135deg, #0ea5e9, #2563eb);
+        animation: pulse 1.7s ease-in-out infinite;
+    }
+
+    .finance-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .document-grid,
+    .health-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .document-card {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #dbeafe;
+        font-weight: 900;
+    }
+
+    .health-indicator {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 6px;
+        color: #bbf7d0;
+        font-weight: 900;
+    }
+
+    .btn-chat {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        min-height: 44px;
+        margin-top: 16px;
+        padding: 12px 16px;
+        border-radius: 15px;
+        color: #ffffff;
+        background: linear-gradient(135deg, #10b981, #0f766e);
+        text-decoration: none;
+        font-weight: 950;
+        box-shadow: 0 16px 34px rgba(16, 185, 129, 0.22);
+    }
+
+    .management-form {
+        display: grid;
+        gap: 16px;
+    }
+
+    .management-panel {
+        border-color: rgba(14, 165, 233, 0.18);
+        background:
+            linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(248, 250, 252, 0.94)),
+            radial-gradient(circle at 100% 0%, rgba(14, 165, 233, 0.16), transparent 32%);
+        box-shadow: 0 22px 54px rgba(15, 23, 42, 0.18);
+        backdrop-filter: blur(16px);
+    }
+
+    .management-panel .panel-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+        color: #0f172a;
+        font-size: 1.05rem;
+    }
+
+    .management-panel .panel-title i {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 12px;
+        color: #ffffff;
+        background: linear-gradient(135deg, #0ea5e9, #2563eb);
+        box-shadow: 0 10px 22px rgba(37, 99, 235, 0.22);
+    }
+
+    .locked-status-note {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 48px;
+        padding: 12px 14px;
+        border: 1px solid rgba(16, 185, 129, 0.22);
+        border-radius: 14px;
+        color: #065f46;
+        background: rgba(16, 185, 129, 0.10);
+        font-weight: 900;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #334155;
+        font-size: 0.78rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+
+    .management-form select,
+    .management-form input[type="date"] {
+        width: 100%;
+        min-height: 48px;
+        border: 1px solid #dbe3ef;
+        border-radius: 14px;
+        padding: 12px 14px;
+        color: #0f172a;
+        background: #ffffff;
+        font-family: inherit;
+        font-size: 0.92rem;
+        font-weight: 800;
+        outline: none;
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+        color-scheme: light;
+        transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+    }
+
+    .management-form select {
+        appearance: auto;
+    }
+
+    .management-form select:focus,
+    .management-form input[type="date"]:focus {
+        border-color: #0ea5e9;
+        box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.15), 0 10px 24px rgba(15, 23, 42, 0.07);
+        transform: translateY(-1px);
+    }
+
+    .management-form select option {
+        color: #0f172a;
+        background: #ffffff;
+    }
+
+    .btn-update {
+        border: 0;
+        border-radius: 14px;
+        min-height: 50px;
+        padding: 13px 16px;
+        color: #ffffff;
+        background: linear-gradient(135deg, #0ea5e9, #2563eb);
+        cursor: pointer;
+        font-weight: 950;
+        box-shadow: 0 16px 34px rgba(37, 99, 235, 0.28);
+        transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .btn-update:hover,
+    .btn-update:focus-visible {
+        transform: translateY(-2px);
+        box-shadow: 0 20px 42px rgba(37, 99, 235, 0.34);
+        outline: none;
+    }
+
+    .removed-project-section {
+        display: none !important;
+    }
+
+    .feedback-panel {
+        margin-top: 14px;
+        padding: 16px;
+        border: 1px solid rgba(245, 158, 11, 0.22);
+        border-radius: 18px;
+        background: rgba(245, 158, 11, 0.09);
+    }
+
+    .rating-stars {
+        color: #fbbf24;
+        margin-bottom: 8px;
+    }
+
+    .empty-state {
+        padding: 80px 24px;
+        text-align: center;
+        border-radius: 24px;
+    }
+
+    @keyframes rise {
+        from { opacity: 0; transform: translateY(18px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes drift {
+        to { background-position: 86px 86px, 128px 128px; }
+    }
+
+    @keyframes pulse {
+        0%, 100% { box-shadow: 0 0 0 6px rgba(14, 165, 233, 0.09); }
+        50% { box-shadow: 0 0 0 13px rgba(14, 165, 233, 0.01); }
+    }
+
+    @media (max-width: 1050px) {
+        .summary-grid,
+        .detail-grid,
+        .project-layout {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .project-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 720px) {
+        .projects-page {
+            width: min(100% - 20px, 1240px);
+        }
+
+        .summary-grid,
+        .detail-grid,
+        .project-head,
+        .finance-grid,
+        .document-grid,
+        .health-grid,
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="projects-page">
+    <div class="particle-field"></div>
+
+    <header class="hero-panel">
+        <span class="kicker">Enterprise Execution Hub</span>
+        <h1>Won Projects Tracker</h1>
+        <p>Monitor awarded projects, coordinate with clients, update delivery status, and track execution health from one premium project command center.</p>
+    </header>
+
+    <section class="summary-grid">
+        <div class="summary-card"><span class="summary-icon"><i class="fas fa-trophy"></i></span><div class="label">Won Projects</div><div class="summary-value counter" id="totalProjects" data-target="0">0</div></div>
+        <div class="summary-card"><span class="summary-icon"><i class="fas fa-indian-rupee-sign"></i></span><div class="label">Contract Value</div><div class="summary-value">₹<span class="counter" id="totalValue" data-target="0">0</span></div></div>
+        <div class="summary-card"><span class="summary-icon"><i class="fas fa-spinner"></i></span><div class="label">In Progress</div><div class="summary-value counter" id="progressProjects" data-target="0">0</div></div>
+        <div class="summary-card"><span class="summary-icon"><i class="fas fa-circle-check"></i></span><div class="label">Completed</div><div class="summary-value counter" id="completedProjects" data-target="0">0</div></div>
+    </section>
+
+    <div class="projects-grid">
+        {% for p in projects %}
+        <article class="project-card project-row {% if p.winner_detail.project_status == 'Completed' %}completed{% endif %}"
+            data-budget="{{ p.budget|default:0 }}"
+            data-status="{{ p.winner_detail.project_status }}"
+            data-deadline="{{ p.deadline|date:'Y-m-d' }}"
+            data-start="{{ p.winner_detail.start_date|date:'Y-m-d' }}"
+            data-expected="{{ p.winner_detail.expected_completion|date:'Y-m-d' }}">
+            <div class="project-head">
+                <div>
+                    <span class="kicker">{{ p.category|default:"Awarded Project" }}</span>
+                    <h2 class="project-title">{{ p.title }}</h2>
+                    <span class="status-pill"><i class="fas fa-circle-check"></i> {{ p.winner_detail.project_status }}</span>
+                </div>
+                <div class="progress-ring">0%</div>
+            </div>
+
+            <div class="detail-grid">
+                <div class="detail-card"><span class="label">Client Name</span><div class="value">{{ p.user.profile.org_name|default:p.user.username }}</div></div>
+                <div class="detail-card"><span class="label">Budget</span><div class="value">₹{{ p.budget }}</div></div>
+                <div class="detail-card"><span class="label">Start Date</span><div class="value">{{ p.winner_detail.start_date|date:"d M Y"|default:"Not set" }}</div></div>
+                <div class="detail-card"><span class="label">Expected Completion</span><div class="value">{{ p.winner_detail.expected_completion|date:"d M Y"|default:"Not set" }}</div></div>
+                <div class="detail-card"><span class="label">Original Deadline</span><div class="value">{{ p.deadline|date:"d M Y"|default:p.deadline }}</div></div>
+                <div class="detail-card"><span class="label">Days Remaining</span><div class="value days-remaining">Calculating</div></div>
+                <div class="detail-card"><span class="label">Status</span><div class="value">{{ p.winner_detail.project_status }}</div></div>
+                <div class="detail-card"><span class="label">Completion</span><div class="value completion-text">0%</div></div>
+            </div>
+
+            <a href="{% url 'chat_room' p.id %}" class="btn-chat">
+                <i class="fas fa-comment-dots"></i> Chat with Client
+            </a>
+
+            <div class="project-layout management-only-layout">
+                <div class="sub-panel management-panel">
+                    <h3 class="panel-title"><i class="fas fa-sliders"></i> Management Console</h3>
+                    {% if p.winner_detail.project_status == 'Completed' %}
+                    <div class="locked-status-note">
+                        <i class="fas fa-lock"></i> Completed projects are locked.
+                    </div>
+                    {% else %}
+                    <form method="POST" action="{% url 'update_project_status' p.id %}" class="management-form">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label>Project Status</label>
+                            <select name="project_status">
+                                <option value="Not Started" {% if p.winner_detail.project_status == 'Not Started' %}selected{% endif %}>Not Started</option>
+                                <option value="In Progress" {% if p.winner_detail.project_status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                                <option value="Completed" {% if p.winner_detail.project_status == 'Completed' %}selected{% endif %}>Completed</option>
+                            </select>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Start Date</label>
+                                <input type="date" name="start_date" min="{{ today|date:'Y-m-d' }}" value="{% if p.winner_detail.start_date and p.winner_detail.start_date >= today %}{{ p.winner_detail.start_date|date:'Y-m-d' }}{% endif %}">
+                            </div>
+                            <div class="form-group">
+                                <label>Exp. Completion</label>
+                                <input type="date" name="expected_completion" min="{{ today|date:'Y-m-d' }}" value="{% if p.winner_detail.expected_completion and p.winner_detail.expected_completion >= today %}{{ p.winner_detail.expected_completion|date:'Y-m-d' }}{% endif %}">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-update">Update Status</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="project-layout removed-project-section">
+                <div class="sub-panel">
+                    <h3 class="panel-title">Financial Summary</h3>
+                    <div class="finance-grid">
+                        <div class="detail-card"><span class="label">Contract Value</span><div class="value">₹{{ p.budget }}</div></div>
+                        <div class="detail-card"><span class="label">Amount Received</span><div class="value amount-received">₹0</div></div>
+                        <div class="detail-card"><span class="label">Amount Pending</span><div class="value amount-pending">₹{{ p.budget }}</div></div>
+                        <div class="detail-card"><span class="label">Profit Estimate</span><div class="value profit-estimate">₹0</div></div>
+                    </div>
+                </div>
+
+                <div class="sub-panel">
+                    <h3 class="panel-title">Project Health Indicators</h3>
+                    <div class="health-grid">
+                        <div class="health-card"><span class="label">Schedule</span><div class="health-indicator"><i class="fas fa-circle-check"></i> On Track</div></div>
+                        <div class="health-card"><span class="label">Budget</span><div class="health-indicator"><i class="fas fa-circle-check"></i> Controlled</div></div>
+                        <div class="health-card"><span class="label">Communication</span><div class="health-indicator"><i class="fas fa-circle-check"></i> Active</div></div>
+                        <div class="health-card"><span class="label">Risk</span><div class="health-indicator"><i class="fas fa-shield-halved"></i> Normal</div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="project-layout removed-project-section">
+                <div class="sub-panel">
+                    <h3 class="panel-title">Project Activity Timeline</h3>
+                    <div class="activity-list">
+                        <div class="milestone"><span class="milestone-dot"><i class="fas fa-check"></i></span><div><div class="value">Project awarded</div><div class="label">{{ p.published_at|date:"d M Y, h:i A"|default:"Recently" }}</div></div></div>
+                        <div class="milestone active"><span class="milestone-dot"><i class="fas fa-pen-to-square"></i></span><div><div class="value">Status: {{ p.winner_detail.project_status }}</div><div class="label">Updated from contractor console</div></div></div>
+                        <div class="milestone"><span class="milestone-dot"><i class="fas fa-calendar"></i></span><div><div class="value">Target completion</div><div class="label">{{ p.winner_detail.expected_completion|date:"d M Y"|default:"Awaiting date" }}</div></div></div>
+                    </div>
+                </div>
+
+                <div class="sub-panel">
+                    <h3 class="panel-title">Document Center</h3>
+                    <div class="document-grid">
+                        <div class="document-card"><i class="fas fa-file-contract"></i> Work Order</div>
+                        <div class="document-card"><i class="fas fa-file-invoice-dollar"></i> Invoices</div>
+                        <div class="document-card"><i class="fas fa-chart-column"></i> Reports</div>
+                        <div class="document-card"><i class="fas fa-images"></i> Project Photos</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sub-panel removed-project-section" style="margin-top: 16px;">
+                <h3 class="panel-title">Project Team</h3>
+                <div class="document-grid">
+                    <div class="team-card"><span class="label">Client Lead</span><div class="value">{{ p.user.profile.org_name|default:p.user.username }}</div></div>
+                    <div class="team-card"><span class="label">Contractor</span><div class="value">{{ request.user.profile.name|default:request.user.username }}</div></div>
+                    <div class="team-card"><span class="label">Coordination Channel</span><div class="value">Project Chat</div></div>
+                    <div class="team-card"><span class="label">Governance</span><div class="value">Tender Workflow</div></div>
+                </div>
+            </div>
+
+            {% if p.winner_detail.project_status == 'Completed' and p.winner_detail.rating %}
+            <div class="feedback-panel">
+                <div class="rating-stars">
+                    {% for i in "12345"|make_list %}
+                    {% if forloop.counter <= p.winner_detail.rating %}<i class="fas fa-star"></i>{% else %}<i class="far fa-star"></i>{% endif %}
+                    {% endfor %}
+                </div>
+                <p style="font-size: 0.92rem; color: #dbeafe; margin: 0;"><strong>Feedback:</strong> {{ p.winner_detail.feedback }}</p>
+            </div>
+            {% endif %}
+        </article>
+        {% empty %}
+        <div class="hero-panel empty-state">
+            <i class="fas fa-trophy" style="font-size: 3.8rem; color: #22c55e; opacity: 0.35; margin-bottom: 22px;"></i>
+            <h2 style="margin:0 0 8px;color:#fff;">Success awaits</h2>
+            <p style="margin:0 auto 24px; color:#aab7c8;">You have not won any projects yet. Keep submitting strong proposals.</p>
+            <a href="{% url 'contractor_tenders' %}" class="btn-chat" style="display:inline-flex;">Find New Tenders</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    const projectRows = Array.from(document.querySelectorAll('.project-row'));
+
+    function projectPercent(row) {
+        const status = row.dataset.status;
+        if (status === 'Completed') return 100;
+        if (status === 'In Progress') return 62;
+        return 18;
+    }
+
+    function formatINR(value) {
+        return Number(value || 0).toLocaleString('en-IN');
+    }
+
+    function daysRemaining(row) {
+        const target = row.dataset.expected || row.dataset.deadline;
+        if (!target) return 'Not set';
+        const end = new Date(`${target}T00:00:00`);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const days = Math.ceil((end - today) / 86400000);
+        if (days < 0) return `${Math.abs(days)} days overdue`;
+        if (days === 0) return 'Due today';
+        return `${days} days`;
+    }
+
+    function hydrateProjects() {
+        let totalValue = 0;
+        let completed = 0;
+        let progress = 0;
+
+        projectRows.forEach((row) => {
+            const budget = Number(row.dataset.budget || 0);
+            const percent = projectPercent(row);
+            totalValue += budget;
+            if (row.dataset.status === 'Completed') completed += 1;
+            if (row.dataset.status === 'In Progress') progress += 1;
+
+            const received = row.dataset.status === 'Completed' ? budget : Math.round(budget * (percent / 100) * 0.75);
+            const pending = Math.max(budget - received, 0);
+            const profit = Math.round(budget * 0.18);
+
+            row.querySelector('.progress-ring').style.setProperty('--score', `${percent}%`);
+            row.querySelector('.progress-ring').textContent = `${percent}%`;
+            row.querySelector('.completion-text').textContent = `${percent}%`;
+            row.querySelector('.days-remaining').textContent = daysRemaining(row);
+            row.querySelector('.amount-received').textContent = `₹${formatINR(received)}`;
+            row.querySelector('.amount-pending').textContent = `₹${formatINR(pending)}`;
+            row.querySelector('.profit-estimate').textContent = `₹${formatINR(profit)}`;
+
+            if (row.dataset.start) row.querySelector('.milestone-start')?.classList.add('active');
+            if (row.dataset.status === 'In Progress') row.querySelector('.milestone-progress')?.classList.add('active');
+            if (row.dataset.status === 'Completed') row.querySelector('.milestone-complete')?.classList.add('active');
+        });
+
+        const totals = {
+            totalProjects: projectRows.length,
+            totalValue,
+            progressProjects: progress,
+            completedProjects: completed,
+        };
+
+        Object.entries(totals).forEach(([id, value]) => {
+            const node = document.getElementById(id);
+            if (node) node.dataset.target = value;
+        });
+    }
+
+    function animateCounters() {
+        document.querySelectorAll('.counter').forEach((counter) => {
+            const target = Number(counter.dataset.target || 0);
+            const duration = 800;
+            const start = performance.now();
+            function tick(now) {
+                const p = Math.min((now - start) / duration, 1);
+                counter.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))).toLocaleString('en-IN');
+                if (p < 1) requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+        });
+    }
+
+    hydrateProjects();
+    animateCounters();
+</script>
+{% endblock %}

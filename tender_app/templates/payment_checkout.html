@@ -1,0 +1,821 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    :root {
+        --pay-ink: #08111f;
+        --pay-muted: #64748b;
+        --pay-blue: #0ea5e9;
+        --pay-indigo: #2563eb;
+        --pay-emerald: #10b981;
+        --pay-violet: #7c3aed;
+        --pay-line: rgba(148, 163, 184, 0.24);
+        --pay-glass: rgba(255, 255, 255, 0.78);
+        --pay-shadow: 0 24px 80px rgba(15, 23, 42, 0.16);
+    }
+
+    .payment-experience {
+        position: relative;
+        isolation: isolate;
+        min-height: calc(100vh - 90px);
+        padding: 76px 20px 64px;
+        overflow: hidden;
+        color: var(--pay-ink);
+        background:
+            radial-gradient(circle at 15% 12%, rgba(14, 165, 233, 0.22), transparent 34%),
+            radial-gradient(circle at 84% 18%, rgba(124, 58, 237, 0.16), transparent 30%),
+            linear-gradient(135deg, #f8fbff 0%, #eef8ff 42%, #f8fbff 100%);
+    }
+
+    .payment-experience::before,
+    .payment-experience::after {
+        content: "";
+        position: absolute;
+        inset: auto;
+        border-radius: 999px;
+        filter: blur(18px);
+        opacity: 0.72;
+        z-index: -2;
+        animation: floatBlob 11s ease-in-out infinite;
+    }
+
+    .payment-experience::before {
+        width: 360px;
+        height: 360px;
+        left: -80px;
+        top: 150px;
+        background: rgba(14, 165, 233, 0.22);
+    }
+
+    .payment-experience::after {
+        width: 420px;
+        height: 420px;
+        right: -110px;
+        bottom: -80px;
+        background: rgba(37, 99, 235, 0.18);
+        animation-delay: -4s;
+    }
+
+    .payment-particles {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: -1;
+        background-image:
+            radial-gradient(circle, rgba(37, 99, 235, 0.24) 0 1px, transparent 1.6px),
+            radial-gradient(circle, rgba(16, 185, 129, 0.20) 0 1px, transparent 1.8px);
+        background-size: 76px 76px, 112px 112px;
+        background-position: 0 0, 24px 30px;
+        mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 78%, transparent);
+        animation: particleDrift 24s linear infinite;
+    }
+
+    .payment-shell {
+        width: min(1160px, 100%);
+        margin: 0 auto;
+    }
+
+    .payment-hero {
+        max-width: 760px;
+        margin: 0 auto 30px;
+        text-align: center;
+        animation: riseIn 650ms ease both;
+    }
+
+    .payment-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+        padding: 8px 14px;
+        border: 1px solid rgba(14, 165, 233, 0.22);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.72);
+        box-shadow: 0 10px 34px rgba(14, 165, 233, 0.10);
+        color: #0369a1;
+        font-size: 0.86rem;
+        font-weight: 800;
+    }
+
+    .payment-hero h1 {
+        margin: 0;
+        font-size: clamp(2.15rem, 4vw, 4.25rem);
+        line-height: 1;
+        letter-spacing: 0;
+        color: #07111f;
+    }
+
+    .payment-hero p {
+        max-width: 620px;
+        margin: 18px auto 0;
+        color: #526173;
+        font-size: clamp(1rem, 2vw, 1.18rem);
+        line-height: 1.7;
+    }
+
+    .payment-card {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(340px, 0.75fr);
+        gap: 22px;
+        padding: 22px;
+        border: 1px solid rgba(255, 255, 255, 0.72);
+        border-radius: 28px;
+        background: linear-gradient(135deg, rgba(255,255,255,0.86), rgba(255,255,255,0.58));
+        box-shadow: var(--pay-shadow);
+        backdrop-filter: blur(28px);
+        animation: riseIn 760ms 120ms ease both;
+    }
+
+    .payment-card::before {
+        content: "";
+        position: absolute;
+        inset: -1px;
+        z-index: -1;
+        border-radius: inherit;
+        background: linear-gradient(135deg, rgba(14,165,233,0.52), rgba(124,58,237,0.22), rgba(16,185,129,0.28));
+    }
+
+    .summary-panel,
+    .checkout-panel {
+        border: 1px solid var(--pay-line);
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.64);
+        box-shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
+    }
+
+    .summary-panel {
+        padding: 24px;
+    }
+
+    .panel-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+
+    .panel-head h2,
+    .checkout-panel h2 {
+        margin: 0;
+        color: #0f172a;
+        font-size: 1.18rem;
+        letter-spacing: 0;
+    }
+
+    .panel-head p,
+    .checkout-note {
+        margin: 6px 0 0;
+        color: var(--pay-muted);
+        font-size: 0.92rem;
+        line-height: 1.55;
+    }
+
+    .status-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        flex: 0 0 auto;
+        padding: 9px 12px;
+        border-radius: 999px;
+        background: rgba(16, 185, 129, 0.12);
+        color: #047857;
+        font-size: 0.82rem;
+        font-weight: 800;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .summary-item {
+        display: grid;
+        grid-template-columns: 42px minmax(0, 1fr);
+        gap: 12px;
+        align-items: center;
+        min-height: 82px;
+        padding: 14px;
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.72);
+        transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+    }
+
+    .summary-item:hover {
+        transform: translateY(-3px);
+        border-color: rgba(14, 165, 233, 0.28);
+        box-shadow: 0 16px 34px rgba(15, 23, 42, 0.10);
+    }
+
+    .summary-icon,
+    .trust-icon,
+    .step-dot {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        color: #075985;
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(37, 99, 235, 0.10));
+    }
+
+    .summary-icon {
+        width: 42px;
+        height: 42px;
+        font-size: 1rem;
+    }
+
+    .summary-label {
+        color: var(--pay-muted);
+        font-size: 0.74rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .summary-value {
+        margin-top: 4px;
+        color: #101827;
+        font-size: 0.98rem;
+        font-weight: 800;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+    }
+
+    .checkout-panel {
+        position: relative;
+        padding: 24px;
+        overflow: hidden;
+    }
+
+    .checkout-panel::before {
+        content: "";
+        position: absolute;
+        width: 220px;
+        height: 220px;
+        right: -90px;
+        top: -100px;
+        border-radius: 999px;
+        background: rgba(14, 165, 233, 0.20);
+        filter: blur(4px);
+    }
+
+    .fee-card {
+        position: relative;
+        margin: 20px 0 18px;
+        padding: 22px;
+        border: 1px solid rgba(14, 165, 233, 0.24);
+        border-radius: 22px;
+        background:
+            linear-gradient(135deg, rgba(14, 165, 233, 0.10), rgba(124, 58, 237, 0.08)),
+            rgba(255, 255, 255, 0.68);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.72);
+    }
+
+    .fee-amount {
+        color: #061626;
+        font-size: 3.15rem;
+        font-weight: 900;
+        line-height: 1;
+    }
+
+    .fee-title {
+        margin-top: 10px;
+        color: #0f172a;
+        font-size: 1.05rem;
+        font-weight: 900;
+    }
+
+    .fee-copy {
+        margin-top: 6px;
+        color: var(--pay-muted);
+        line-height: 1.55;
+    }
+
+    .trust-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin: 18px 0;
+    }
+
+    .trust-pill {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-height: 48px;
+        padding: 10px;
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 15px;
+        background: rgba(255, 255, 255, 0.66);
+        color: #334155;
+        font-size: 0.84rem;
+        font-weight: 800;
+    }
+
+    .trust-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 10px;
+        color: #0f766e;
+        background: rgba(16, 185, 129, 0.12);
+    }
+
+    .workflow {
+        margin: 20px 0 22px;
+        padding: 18px;
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 18px;
+        background: rgba(248, 250, 252, 0.72);
+    }
+
+    .workflow-title {
+        margin-bottom: 14px;
+        color: #0f172a;
+        font-size: 0.9rem;
+        font-weight: 900;
+    }
+
+    .steps {
+        position: relative;
+        display: grid;
+        gap: 14px;
+    }
+
+    .step {
+        position: relative;
+        display: grid;
+        grid-template-columns: 34px minmax(0, 1fr);
+        gap: 12px;
+        align-items: center;
+    }
+
+    .step:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        left: 16px;
+        top: 38px;
+        width: 2px;
+        height: 18px;
+        background: linear-gradient(to bottom, rgba(14, 165, 233, 0.65), rgba(148, 163, 184, 0.24));
+    }
+
+    .step-dot {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        font-weight: 900;
+        box-shadow: 0 0 0 6px rgba(14, 165, 233, 0.08);
+    }
+
+    .step.active .step-dot {
+        color: white;
+        background: linear-gradient(135deg, var(--pay-blue), var(--pay-indigo));
+        animation: pulseRing 1.8s ease-in-out infinite;
+    }
+
+    .step.done .step-dot {
+        color: white;
+        background: linear-gradient(135deg, var(--pay-emerald), #059669);
+    }
+
+    .step-label {
+        color: #64748b;
+        font-size: 0.78rem;
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+
+    .step-title {
+        margin-top: 2px;
+        color: #0f172a;
+        font-weight: 900;
+    }
+
+    .payment-state {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 42px;
+        margin-bottom: 14px;
+        color: #475569;
+        font-weight: 800;
+    }
+
+    .state-light {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: var(--pay-emerald);
+        box-shadow: 0 0 0 7px rgba(16, 185, 129, 0.12);
+    }
+
+    .payment-state.processing .state-light {
+        background: var(--pay-blue);
+        box-shadow: 0 0 0 7px rgba(14, 165, 233, 0.12);
+        animation: pulseRing 1.2s ease-in-out infinite;
+    }
+
+    .payment-state.success .state-light {
+        background: var(--pay-emerald);
+        box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.16);
+    }
+
+    .payment-state.failed .state-light {
+        background: #ef4444;
+        box-shadow: 0 0 0 8px rgba(239, 68, 68, 0.14);
+    }
+
+    .pay-button {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 58px;
+        padding: 16px 20px;
+        border: 0;
+        border-radius: 17px;
+        color: white;
+        background: linear-gradient(135deg, #00b7ff, #2563eb 52%, #6d5dfc);
+        box-shadow: 0 18px 42px rgba(37, 99, 235, 0.34), inset 0 1px 0 rgba(255,255,255,0.28);
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 900;
+        overflow: hidden;
+        transition: transform 220ms ease, box-shadow 220ms ease, filter 220ms ease;
+    }
+
+    .pay-button::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+        transform: translateX(-120%);
+        transition: transform 650ms ease;
+    }
+
+    .pay-button::after {
+        content: "";
+        position: absolute;
+        width: var(--ripple-size, 0);
+        height: var(--ripple-size, 0);
+        left: var(--ripple-x, 50%);
+        top: var(--ripple-y, 50%);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.32);
+        transform: translate(-50%, -50%);
+        opacity: 0;
+    }
+
+    .pay-button:hover {
+        transform: translateY(-2px);
+        filter: saturate(1.08);
+        box-shadow: 0 24px 54px rgba(37, 99, 235, 0.42), 0 0 0 6px rgba(14, 165, 233, 0.10);
+    }
+
+    .pay-button:hover::before {
+        transform: translateX(120%);
+    }
+
+    .pay-button.rippling::after {
+        animation: ripple 640ms ease-out;
+    }
+
+    .pay-button.loading {
+        cursor: wait;
+    }
+
+    .button-spinner {
+        display: none;
+        width: 18px;
+        height: 18px;
+        border: 2px solid rgba(255, 255, 255, 0.42);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin 800ms linear infinite;
+    }
+
+    .pay-button.loading .button-spinner {
+        display: inline-block;
+    }
+
+    .success-burst {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0;
+        background:
+            radial-gradient(circle at 20% 35%, rgba(16,185,129,0.35) 0 4px, transparent 5px),
+            radial-gradient(circle at 72% 26%, rgba(14,165,233,0.34) 0 4px, transparent 5px),
+            radial-gradient(circle at 54% 76%, rgba(124,58,237,0.28) 0 4px, transparent 5px);
+    }
+
+    .success-burst.show {
+        animation: burst 900ms ease both;
+    }
+
+    .secure-footnote {
+        margin: 14px 0 0;
+        text-align: center;
+        color: #64748b;
+        font-size: 0.82rem;
+        line-height: 1.5;
+    }
+
+    @keyframes riseIn {
+        from { opacity: 0; transform: translateY(18px) scale(0.985); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes floatBlob {
+        0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+        50% { transform: translate3d(24px, -22px, 0) scale(1.06); }
+    }
+
+    @keyframes particleDrift {
+        to { background-position: 76px 76px, 136px 142px; }
+    }
+
+    @keyframes pulseRing {
+        0%, 100% { box-shadow: 0 0 0 6px rgba(14, 165, 233, 0.08); }
+        50% { box-shadow: 0 0 0 12px rgba(14, 165, 233, 0.02); }
+    }
+
+    @keyframes ripple {
+        0% { width: 0; height: 0; opacity: 0.6; }
+        100% { width: 520px; height: 520px; opacity: 0; }
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    @keyframes burst {
+        0% { opacity: 0; transform: scale(0.92); }
+        35% { opacity: 1; }
+        100% { opacity: 0; transform: scale(1.12); }
+    }
+
+    @media (max-width: 980px) {
+        .payment-card {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .payment-experience {
+            padding: 46px 14px 42px;
+        }
+
+        .payment-card,
+        .summary-panel,
+        .checkout-panel {
+            border-radius: 20px;
+        }
+
+        .payment-card {
+            padding: 12px;
+        }
+
+        .summary-panel,
+        .checkout-panel {
+            padding: 16px;
+        }
+
+        .panel-head {
+            flex-direction: column;
+        }
+
+        .summary-grid,
+        .trust-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .fee-amount {
+            font-size: 2.55rem;
+        }
+    }
+</style>
+
+<section class="payment-experience" aria-labelledby="payment-title">
+    <div class="payment-particles"></div>
+    <div class="payment-shell">
+        <header class="payment-hero">
+            <div class="payment-kicker"><i class="fas fa-rocket"></i> Tender activation checkout</div>
+            <h1 id="payment-title">Publish Your Tender</h1>
+            <p>Your tender is ready to go live and reach verified contractors across India.</p>
+        </header>
+
+        <div class="payment-card">
+            <div class="success-burst" id="success-burst"></div>
+
+            <section class="summary-panel" aria-labelledby="summary-title">
+                <div class="panel-head">
+                    <div>
+                        <h2 id="summary-title">Tender Summary</h2>
+                        <p>Review the tender details before completing secure activation.</p>
+                    </div>
+                    <span class="status-chip"><i class="fas fa-check-circle"></i> Ready to publish</span>
+                </div>
+
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <span class="summary-icon"><i class="fas fa-file-signature"></i></span>
+                        <div>
+                            <div class="summary-label">Tender Title</div>
+                            <div class="summary-value">{{ tender.title }}</div>
+                        </div>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-icon"><i class="fas fa-indian-rupee-sign"></i></span>
+                        <div>
+                            <div class="summary-label">Budget</div>
+                            <div class="summary-value">₹{{ tender.budget }}</div>
+                        </div>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-icon"><i class="fas fa-layer-group"></i></span>
+                        <div>
+                            <div class="summary-label">Category</div>
+                            <div class="summary-value">{{ tender.category|default:"Others" }}</div>
+                        </div>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-icon"><i class="fas fa-map"></i></span>
+                        <div>
+                            <div class="summary-label">State</div>
+                            <div class="summary-value">{{ tender.state|default:"India" }}</div>
+                        </div>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-icon"><i class="fas fa-location-dot"></i></span>
+                        <div>
+                            <div class="summary-label">Location</div>
+                            <div class="summary-value">{{ tender.location|default:"Not specified" }}</div>
+                        </div>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-icon"><i class="fas fa-calendar-check"></i></span>
+                        <div>
+                            <div class="summary-label">Deadline</div>
+                            <div class="summary-value">{{ tender.deadline|date:"d M Y"|default:tender.deadline }}</div>
+                        </div>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-icon"><i class="fas fa-building-shield"></i></span>
+                        <div>
+                            <div class="summary-label">Organization</div>
+                            <div class="summary-value">{{ tender.user.profile.org_name|default:tender.user.username }}</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="checkout-panel" aria-labelledby="fee-title">
+                <h2 id="fee-title">Publishing Fee</h2>
+                <p class="checkout-note">One-time secure tender activation fee.</p>
+
+                <div class="fee-card">
+                    <div class="fee-amount">₹150</div>
+                    <div class="fee-title">Publishing Fee</div>
+                    <div class="fee-copy">One-time secure tender activation fee.</div>
+                </div>
+
+                <div class="trust-grid" aria-label="Payment trust indicators">
+                    <div class="trust-pill"><span class="trust-icon"><i class="fas fa-lock"></i></span>SSL Protected</div>
+                    <div class="trust-pill"><span class="trust-icon"><i class="fas fa-shield-halved"></i></span>Razorpay Secured</div>
+                    <div class="trust-pill"><span class="trust-icon"><i class="fas fa-bolt"></i></span>Instant Activation</div>
+                    <div class="trust-pill"><span class="trust-icon"><i class="fas fa-check"></i></span>Safe Online Payment</div>
+                </div>
+
+                <div class="workflow" aria-label="Publication workflow">
+                    <div class="workflow-title">Publication Workflow</div>
+                    <div class="steps">
+                        <div class="step done" id="step-created">
+                            <span class="step-dot"><i class="fas fa-check"></i></span>
+                            <div>
+                                <div class="step-label">Step 1</div>
+                                <div class="step-title">Tender Created</div>
+                            </div>
+                        </div>
+                        <div class="step active" id="step-processing">
+                            <span class="step-dot">2</span>
+                            <div>
+                                <div class="step-label">Step 2</div>
+                                <div class="step-title">Payment Processing</div>
+                            </div>
+                        </div>
+                        <div class="step" id="step-published">
+                            <span class="step-dot">3</span>
+                            <div>
+                                <div class="step-label">Step 3</div>
+                                <div class="step-title">Tender Published</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="payment-state" id="payment-state">
+                    <span class="state-light"></span>
+                    <span id="payment-state-text">Ready to Pay</span>
+                </div>
+
+                <form id="payment-form" action="{% url 'payment_verify' %}" method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" id="razorpay_payment_id" name="razorpay_payment_id">
+                    <input type="hidden" id="razorpay_order_id" name="razorpay_order_id">
+                    <input type="hidden" id="razorpay_signature" name="razorpay_signature">
+                    <button id="rzp-button" class="pay-button" type="button">
+                        <span class="button-spinner"></span>
+                        <span class="button-label">Pay ₹150 with Razorpay</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <p class="secure-footnote">Payments are processed by Razorpay. Your tender activates after successful verification.</p>
+            </aside>
+        </div>
+    </div>
+</section>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    const paymentState = document.getElementById('payment-state');
+    const paymentStateText = document.getElementById('payment-state-text');
+    const payButton = document.getElementById('rzp-button');
+    const buttonLabel = payButton.querySelector('.button-label');
+    const successBurst = document.getElementById('success-burst');
+    const publishedStep = document.getElementById('step-published');
+
+    function setPaymentState(state, label) {
+        paymentState.className = 'payment-state ' + state;
+        paymentStateText.textContent = label;
+    }
+
+    const options = {
+        key: "{{ rzp_key }}",
+        amount: "{{ payment.amount }}",
+        currency: "INR",
+        order_id: "{{ payment.id }}",
+        name: "Smart Tender",
+        description: "Tender Activation Fee",
+        handler: function (response) {
+            setPaymentState('success', 'Success - Publishing Tender');
+            payButton.classList.add('loading');
+            buttonLabel.textContent = 'Verifying payment...';
+            publishedStep.classList.add('done');
+            successBurst.classList.add('show');
+            document.getElementById('razorpay_payment_id').value = response.razorpay_payment_id;
+            document.getElementById('razorpay_order_id').value = response.razorpay_order_id;
+            document.getElementById('razorpay_signature').value = response.razorpay_signature;
+            document.getElementById('payment-form').submit();
+        },
+        prefill: {
+            name: "{{ request.user.username }}",
+            email: "{{ request.user.email }}"
+        },
+        theme: {
+            color: "#2196F3"
+        },
+        modal: {
+            ondismiss: function () {
+                payButton.disabled = false;
+                payButton.classList.remove('loading');
+                buttonLabel.textContent = 'Pay ₹150 with Razorpay';
+                setPaymentState('', 'Ready to Pay');
+            }
+        }
+    };
+
+    const rzp = new Razorpay(options);
+    payButton.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (payButton.disabled) {
+            return;
+        }
+        payButton.disabled = true;
+        const rect = payButton.getBoundingClientRect();
+        payButton.style.setProperty('--ripple-x', (e.clientX - rect.left) + 'px');
+        payButton.style.setProperty('--ripple-y', (e.clientY - rect.top) + 'px');
+        payButton.classList.remove('rippling');
+        void payButton.offsetWidth;
+        payButton.classList.add('rippling');
+        payButton.classList.add('loading');
+        buttonLabel.textContent = 'Opening secure checkout...';
+        setPaymentState('processing', 'Processing');
+        rzp.open();
+    });
+
+    rzp.on('payment.failed', function () {
+        payButton.disabled = false;
+        payButton.classList.remove('loading');
+        buttonLabel.textContent = 'Retry ₹150 with Razorpay';
+        setPaymentState('failed', 'Failed - Please retry payment');
+    });
+</script>
+{% endblock %}

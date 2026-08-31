@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .edit-page-container {
+        padding: 40px;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+    }
+    .edit-card {
+        background: rgba(18, 18, 24, 0.45);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 30px;
+        border-radius: 24px;
+        width: 100%;
+        max-width: 600px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        margin-top: 20px;
+        position: relative;
+        overflow: hidden;
+    }
+    .edit-card::before {
+        content: "";
+        position: absolute;
+        top: -50%; left: -50%; width: 200%; height: 200%;
+        background: radial-gradient(circle at 80% 20%, rgba(0, 210, 255, 0.05), transparent 50%);
+        pointer-events: none;
+    }
+    .edit-card h3 {
+        font-weight: 700;
+        font-size: 1.35rem;
+        background: linear-gradient(135deg, #fff 30%, var(--primary, #00d2ff) 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-group label {
+        display: block;
+        font-size: 0.82rem;
+        color: rgba(255, 255, 255, 0.5);
+        margin-bottom: 8px;
+        font-weight: 600;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+    }
+    .form-control {
+        width: 100%;
+        box-sizing: border-box;
+        background-color: rgba(255, 255, 255, 0.03) !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        border-radius: 12px !important;
+        color: #fff !important;
+        padding: 12px 16px !important;
+        font-size: 0.95rem !important;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        outline: none !important;
+        backdrop-filter: blur(10px);
+    }
+    .form-control:focus {
+        border-color: var(--primary, #00d2ff) !important;
+        box-shadow: 0 0 0 4px rgba(0, 210, 255, 0.15), inset 0 2px 4px rgba(0, 0, 0, 0.05) !important;
+        background-color: rgba(255, 255, 255, 0.05) !important;
+        transform: translateY(-1px);
+    }
+    select.form-control {
+        appearance: none;
+        -webkit-appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+        background-repeat: no-repeat !important;
+        background-position: right 14px center !important;
+        background-size: 16px !important;
+        padding-right: 40px !important;
+    }
+    .submit-btn {
+        background: var(--primary, #00d2ff);
+        color: #000;
+        padding: 14px 20px;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 700;
+        width: 100%;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+    }
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 210, 255, 0.3);
+    }
+    .budget-helper {
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        margin-top: 7px;
+        color: rgba(255, 255, 255, 0.46);
+        font-size: 12.5px;
+        line-height: 1.45;
+    }
+    .budget-helper i {
+        margin-top: 2px;
+        color: rgba(148, 163, 184, 0.9);
+    }
+</style>
+
+<div class="edit-page-container">
+    <div class="edit-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+            <h3>✎ Edit Tender #{{ tender.id }}</h3>
+            <a href="javascript:history.back()" style="color: rgba(255,255,255,0.5); text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: color 0.2s;" onmouseover="this.style.color='#00d2ff'" onmouseout="this.style.color='rgba(255,255,255,0.5)'">← Back</a>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Title</label>
+                <input type="text" name="title" value="{{ tender.title }}" required class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" rows="5" required class="form-control">{{ tender.description }}</textarea>
+            </div>
+
+            <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+                <div style="flex:1;" class="form-group">
+                    <label>Category</label>
+                    <select name="category" required class="form-control">
+                        <option value="IT" {% if tender.category == "IT" %}selected{% endif %}>IT</option>
+                        <option value="Construction" {% if tender.category == "Construction" %}selected{% endif %}>Construction</option>
+                        <option value="Electrical" {% if tender.category == "Electrical" %}selected{% endif %}>Electrical</option>
+                        <option value="Services" {% if tender.category == "Services" %}selected{% endif %}>Services</option>
+                        <option value="Others" {% if tender.category == "Others" %}selected{% endif %}>Others</option>
+                    </select>
+                </div>
+                <div style="flex:1;" class="form-group">
+                    <label>Tender Document (Optional PDF)</label>
+                    <input type="file" name="document" accept=".pdf" class="form-control" style="padding: 9px 12px !important;">
+                    {% if tender.document %}
+                        <small style="color: #4caf50; display: block; margin-top: 6px;">Current: <a href="{{ tender.document.url }}" target="_blank" style="color: var(--primary, #00d2ff); text-decoration: none; font-weight: 500;">View Document</a></small>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+                <div style="flex:1;" class="form-group">
+                    <label>Budget (Estimated) (₹)</label>
+                    <input type="number" name="budget" value="{{ tender.budget }}" required class="form-control">
+                    <small class="budget-helper">
+                        <i class="fas fa-info-circle" title="Budget guidance"></i>
+                        <span>Estimated budget based on project requirements and prevailing market prices. Actual costs may vary.</span>
+                    </small>
+                </div>
+                <div style="flex:1;" class="form-group">
+                    <label>Deadline</label>
+                    <input type="date" name="deadline" value="{{ tender.deadline|date:'Y-m-d' }}" required class="form-control">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Location</label>
+                <input type="text" name="location" value="{{ tender.location }}" required class="form-control">
+            </div>
+            <div class="form-group" style="margin-bottom: 25px;">
+                <label>State</label>
+                <input type="text" name="state" value="{{ tender.state }}" class="form-control">
+            </div>
+
+            <button type="submit" class="submit-btn">
+                Save Changes
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

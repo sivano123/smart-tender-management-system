@@ -1,0 +1,763 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    .about-page {
+        --about-text: rgba(255, 255, 255, 0.88);
+        --about-muted: rgba(255, 255, 255, 0.66);
+        --about-soft: rgba(255, 255, 255, 0.08);
+        --about-card: rgba(255, 255, 255, 0.045);
+        --about-border: rgba(255, 255, 255, 0.12);
+        --about-strong: #ffffff;
+        --about-shadow: rgba(0, 0, 0, 0.34);
+        padding: 42px 0 20px;
+        color: var(--about-text);
+    }
+
+    body.light-mode .about-page {
+        --about-text: #172033;
+        --about-muted: rgba(23, 32, 51, 0.72);
+        --about-soft: rgba(0, 119, 255, 0.08);
+        --about-card: rgba(255, 255, 255, 0.92);
+        --about-border: rgba(17, 24, 39, 0.1);
+        --about-strong: #08111f;
+        --about-shadow: rgba(27, 45, 78, 0.14);
+    }
+
+    .about-page a {
+        text-decoration: none;
+    }
+
+    .about-kicker,
+    .section-kicker {
+        color: var(--primary);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+    }
+
+    .about-hero {
+        min-height: 620px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.02fr) minmax(360px, 0.98fr);
+        gap: 44px;
+        align-items: center;
+        position: relative;
+        isolation: isolate;
+    }
+
+    .about-hero::before {
+        content: "";
+        position: absolute;
+        inset: 8% auto auto -18%;
+        width: 430px;
+        height: 430px;
+        background: radial-gradient(circle, rgba(0, 210, 255, 0.2), transparent 68%);
+        filter: blur(8px);
+        z-index: -1;
+        animation: pulseGlow 7s ease-in-out infinite;
+    }
+
+    .about-title {
+        color: var(--about-strong);
+        font-size: clamp(2.75rem, 6vw, 5.7rem);
+        font-weight: 700;
+        line-height: 0.98;
+        max-width: 780px;
+        margin: 18px 0 24px;
+    }
+
+    .about-title span {
+        background: linear-gradient(120deg, var(--primary), #7be7ff 45%, var(--secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .about-lead {
+        color: var(--about-muted);
+        font-size: 1.13rem;
+        line-height: 1.85;
+        max-width: 690px;
+        margin-bottom: 34px;
+    }
+
+    .hero-actions {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .premium-btn {
+        border-radius: 999px;
+        padding: 15px 26px;
+        font-weight: 700;
+        transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+    }
+
+    .premium-btn.primary {
+        color: #06111f;
+        background: linear-gradient(135deg, var(--primary), #7ee8ff 48%, var(--secondary));
+        box-shadow: 0 18px 46px rgba(0, 210, 255, 0.22);
+    }
+
+    .premium-btn.secondary {
+        color: var(--about-strong);
+        border: 1px solid var(--about-border);
+        background: var(--about-card);
+    }
+
+    .premium-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 24px 56px rgba(0, 210, 255, 0.24);
+    }
+
+    .hero-visual {
+        position: relative;
+        min-height: 520px;
+    }
+
+    .image-stack {
+        position: absolute;
+        inset: 0;
+    }
+
+    .hero-img {
+        position: absolute;
+        object-fit: cover;
+        border: 1px solid var(--about-border);
+        box-shadow: 0 30px 70px var(--about-shadow);
+        animation: floatUp 7s ease-in-out infinite;
+    }
+
+    .hero-img.main {
+        right: 0;
+        top: 20px;
+        width: 82%;
+        height: 410px;
+        border-radius: 30px;
+    }
+
+    .hero-img.small {
+        left: 0;
+        bottom: 28px;
+        width: 48%;
+        height: 220px;
+        border-radius: 24px;
+        animation-delay: -2s;
+    }
+
+    .floating-panel {
+        position: absolute;
+        right: 26px;
+        bottom: 8px;
+        width: min(330px, 72%);
+        padding: 22px;
+        border: 1px solid var(--about-border);
+        border-radius: 22px;
+        background: rgba(8, 16, 28, 0.78);
+        color: #fff;
+        backdrop-filter: blur(18px);
+        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.32);
+        animation: slideIn 0.85s ease both 0.2s;
+    }
+
+    body.light-mode .floating-panel {
+        background: rgba(255, 255, 255, 0.9);
+        color: #172033;
+    }
+
+    .panel-label {
+        color: var(--primary);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    .panel-title {
+        font-size: 1.28rem;
+        font-weight: 700;
+        line-height: 1.35;
+        margin-bottom: 14px;
+    }
+
+    .panel-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        color: var(--about-muted);
+        font-size: 0.92rem;
+        padding-top: 12px;
+        border-top: 1px solid var(--about-border);
+    }
+
+    .stats-section {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+        margin: 22px 0 92px;
+    }
+
+    .stat-card,
+    .premium-card,
+    .step-card,
+    .role-card,
+    .trust-item {
+        background: var(--about-card);
+        border: 1px solid var(--about-border);
+        box-shadow: 0 20px 55px var(--about-shadow);
+        backdrop-filter: blur(16px);
+    }
+
+    .stat-card {
+        border-radius: 22px;
+        padding: 28px;
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.28s ease, border-color 0.28s ease;
+    }
+
+    .stat-card::after {
+        content: "";
+        position: absolute;
+        inset: auto -30% -60% 10%;
+        height: 130px;
+        background: radial-gradient(circle, rgba(0, 210, 255, 0.2), transparent 65%);
+    }
+
+    .stat-card:hover,
+    .premium-card:hover,
+    .step-card:hover,
+    .role-card:hover {
+        transform: translateY(-7px);
+        border-color: rgba(0, 210, 255, 0.38);
+    }
+
+    .stat-number {
+        color: var(--about-strong);
+        font-size: 2.45rem;
+        font-weight: 700;
+        line-height: 1;
+        margin-bottom: 12px;
+    }
+
+    .stat-label {
+        color: var(--about-muted);
+        font-weight: 600;
+    }
+
+    .section-heading {
+        display: grid;
+        grid-template-columns: minmax(0, 0.86fr) minmax(280px, 0.55fr);
+        gap: 30px;
+        align-items: end;
+        margin-bottom: 36px;
+    }
+
+    .section-heading h2,
+    .center-heading h2 {
+        color: var(--about-strong);
+        font-size: clamp(2rem, 4vw, 3.25rem);
+        line-height: 1.08;
+        margin-top: 10px;
+    }
+
+    .section-heading p,
+    .center-heading p {
+        color: var(--about-muted);
+        line-height: 1.8;
+    }
+
+    .premium-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+        margin-bottom: 94px;
+    }
+
+    .premium-card {
+        border-radius: 24px;
+        padding: 30px;
+        min-height: 260px;
+        transition: transform 0.28s ease, border-color 0.28s ease, background 0.28s ease;
+    }
+
+    .premium-icon {
+        width: 54px;
+        height: 54px;
+        display: grid;
+        place-items: center;
+        border-radius: 18px;
+        color: #06111f;
+        background: linear-gradient(135deg, var(--primary), #87e8ff);
+        font-size: 1.45rem;
+        font-weight: 700;
+        margin-bottom: 26px;
+    }
+
+    .premium-card h3,
+    .step-card h3,
+    .role-card h3 {
+        color: var(--about-strong);
+        font-size: 1.25rem;
+        margin-bottom: 13px;
+    }
+
+    .premium-card p,
+    .step-card p,
+    .role-card p,
+    .role-list li {
+        color: var(--about-muted);
+        line-height: 1.75;
+    }
+
+    .experience-section {
+        display: grid;
+        grid-template-columns: minmax(330px, 0.9fr) minmax(0, 1.1fr);
+        gap: 42px;
+        align-items: center;
+        margin-bottom: 96px;
+    }
+
+    .experience-media {
+        position: relative;
+        min-height: 460px;
+    }
+
+    .experience-media img {
+        width: 100%;
+        height: 460px;
+        object-fit: cover;
+        border-radius: 30px;
+        border: 1px solid var(--about-border);
+        box-shadow: 0 28px 70px var(--about-shadow);
+    }
+
+    .timeline {
+        display: grid;
+        gap: 18px;
+    }
+
+    .step-card {
+        border-radius: 22px;
+        padding: 24px;
+        display: grid;
+        grid-template-columns: 52px minmax(0, 1fr);
+        gap: 18px;
+        transition: transform 0.28s ease, border-color 0.28s ease;
+    }
+
+    .step-number {
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+        display: grid;
+        place-items: center;
+        color: #06111f;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+    }
+
+    .role-section {
+        margin-bottom: 94px;
+    }
+
+    .center-heading {
+        text-align: center;
+        max-width: 780px;
+        margin: 0 auto 36px;
+    }
+
+    .roles-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .role-card {
+        border-radius: 26px;
+        padding: 34px;
+        overflow: hidden;
+        position: relative;
+        transition: transform 0.28s ease, border-color 0.28s ease;
+    }
+
+    .role-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, rgba(0, 210, 255, 0.1), transparent 40%);
+        pointer-events: none;
+    }
+
+    .role-card img {
+        width: 100%;
+        height: 210px;
+        object-fit: cover;
+        border-radius: 18px;
+        margin-bottom: 26px;
+        border: 1px solid var(--about-border);
+    }
+
+    .role-list {
+        list-style: none;
+        display: grid;
+        gap: 12px;
+        margin-top: 22px;
+    }
+
+    .role-list li {
+        position: relative;
+        padding-left: 28px;
+    }
+
+    .role-list li::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0.72em;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        box-shadow: 0 0 18px rgba(0, 210, 255, 0.45);
+    }
+
+    .trust-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 94px;
+    }
+
+    .trust-item {
+        border-radius: 18px;
+        padding: 22px;
+        color: var(--about-muted);
+        font-weight: 600;
+    }
+
+    .trust-item strong {
+        display: block;
+        color: var(--about-strong);
+        font-size: 1.05rem;
+        margin-bottom: 6px;
+    }
+
+    .about-cta {
+        position: relative;
+        overflow: hidden;
+        border-radius: 34px;
+        padding: 64px;
+        min-height: 360px;
+        display: grid;
+        align-items: end;
+        background:
+            linear-gradient(90deg, rgba(5, 12, 23, 0.92), rgba(5, 12, 23, 0.58)),
+            url("https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1600&q=80") center/cover;
+        border: 1px solid var(--about-border);
+        box-shadow: 0 34px 80px var(--about-shadow);
+    }
+
+    body.light-mode .about-cta {
+        background:
+            linear-gradient(90deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.66)),
+            url("https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1600&q=80") center/cover;
+    }
+
+    .about-cta h2 {
+        color: var(--about-strong);
+        font-size: clamp(2rem, 4vw, 3.6rem);
+        line-height: 1.05;
+        max-width: 720px;
+        margin-bottom: 18px;
+    }
+
+    .about-cta p {
+        color: var(--about-muted);
+        max-width: 660px;
+        line-height: 1.8;
+        margin-bottom: 28px;
+    }
+
+    .reveal {
+        opacity: 0;
+        transform: translateY(28px);
+        animation: revealUp 0.8s ease forwards;
+    }
+
+    .delay-1 { animation-delay: 0.12s; }
+    .delay-2 { animation-delay: 0.24s; }
+    .delay-3 { animation-delay: 0.36s; }
+
+    @keyframes revealUp {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes floatUp {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-16px); }
+    }
+
+    @keyframes pulseGlow {
+        0%, 100% { opacity: 0.6; transform: scale(1); }
+        50% { opacity: 1; transform: scale(1.08); }
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translate(24px, 24px);
+        }
+        to {
+            opacity: 1;
+            transform: translate(0, 0);
+        }
+    }
+
+    @media (max-width: 980px) {
+        .about-hero,
+        .experience-section,
+        .section-heading {
+            grid-template-columns: 1fr;
+        }
+
+        .about-hero {
+            min-height: auto;
+            padding-top: 34px;
+        }
+
+        .hero-visual {
+            min-height: 500px;
+        }
+
+        .stats-section,
+        .premium-grid,
+        .trust-strip {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 720px) {
+        .about-page {
+            padding-top: 12px;
+        }
+
+        .hero-visual {
+            min-height: 410px;
+        }
+
+        .hero-img.main {
+            width: 100%;
+            height: 310px;
+        }
+
+        .hero-img.small {
+            width: 58%;
+            height: 160px;
+        }
+
+        .floating-panel {
+            right: 10px;
+            width: 82%;
+        }
+
+        .stats-section,
+        .premium-grid,
+        .roles-grid,
+        .trust-strip {
+            grid-template-columns: 1fr;
+        }
+
+        .step-card {
+            grid-template-columns: 1fr;
+        }
+
+        .role-card,
+        .premium-card,
+        .about-cta {
+            padding: 26px;
+        }
+
+        .about-cta {
+            min-height: 430px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .reveal,
+        .hero-img,
+        .floating-panel,
+        .about-hero::before {
+            animation: none;
+            opacity: 1;
+            transform: none;
+        }
+    }
+</style>
+
+<main class="about-page">
+    <section class="about-hero">
+        <div class="hero-copy reveal">
+            <div class="about-kicker">About Smart Tender</div>
+            <h1 class="about-title">Procurement that feels <span>clear, premium, and fast.</span></h1>
+            <p class="about-lead">
+                Smart Tender brings organizations, contractors, and project teams into one transparent workspace. Publish tenders, compare strong proposals, communicate clearly, and move work from opportunity to completion with confidence.
+            </p>
+            <div class="hero-actions">
+                <a href="{% url 'register' %}" class="premium-btn primary">Start with Smart Tender</a>
+                <a href="/tenders" class="premium-btn secondary">Explore live tenders</a>
+            </div>
+        </div>
+
+        <div class="hero-visual reveal delay-1" aria-label="Smart Tender collaboration preview">
+            <div class="image-stack">
+                <img class="hero-img main" src="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1200&q=80" alt="Project team reviewing procurement plans">
+                <img class="hero-img small" src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=900&q=80" alt="Professional tender review meeting">
+            </div>
+            <div class="floating-panel">
+                <div class="panel-label">Live decision room</div>
+                <div class="panel-title">Bid review, contractor comparison, and project status in one flow.</div>
+                <div class="panel-row">
+                    <span>Verified bids</span>
+                    <strong>24 active</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats-section reveal delay-2" aria-label="Smart Tender platform metrics">
+        <div class="stat-card">
+            <div class="stat-number">500+</div>
+            <div class="stat-label">Tenders managed</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">1K+</div>
+            <div class="stat-label">Professionals connected</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">50M+</div>
+            <div class="stat-label">Project value tracked</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">98%</div>
+            <div class="stat-label">User satisfaction</div>
+        </div>
+    </section>
+
+    <section class="section-heading reveal">
+        <div>
+            <div class="section-kicker">Premium procurement experience</div>
+            <h2>Built for teams that want better bids, fewer delays, and cleaner decisions.</h2>
+        </div>
+        <p>
+            Every part of Smart Tender is designed to reduce confusion: structured tender details, secure bidding, project milestones, role-specific dashboards, payments, and communication that stays attached to the work.
+        </p>
+    </section>
+
+    <section class="premium-grid">
+        <article class="premium-card reveal">
+            <div class="premium-icon">S</div>
+            <h3>Secure tender publishing</h3>
+            <p>Create tenders with clear budgets, deadlines, locations, and expectations so contractors can respond with accurate proposals.</p>
+        </article>
+        <article class="premium-card reveal delay-1">
+            <div class="premium-icon">B</div>
+            <h3>Bid intelligence</h3>
+            <p>Compare bids by value, experience, proposal quality, and previous performance before selecting the right contractor.</p>
+        </article>
+        <article class="premium-card reveal delay-2">
+            <div class="premium-icon">C</div>
+            <h3>Connected collaboration</h3>
+            <p>Keep communication, approvals, project status, ratings, and feedback tied to the tender lifecycle from start to finish.</p>
+        </article>
+    </section>
+
+    <section class="experience-section">
+        <div class="experience-media reveal">
+            <img src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=80" alt="Modern team working on digital project planning">
+        </div>
+        <div class="timeline reveal delay-1">
+            <div class="section-kicker">How the platform works</div>
+            <div class="step-card">
+                <div class="step-number">01</div>
+                <div>
+                    <h3>Publish a professional tender</h3>
+                    <p>Organizations define scope, budget, deadline, and location in a focused format that contractors can scan quickly.</p>
+                </div>
+            </div>
+            <div class="step-card">
+                <div class="step-number">02</div>
+                <div>
+                    <h3>Receive and evaluate bids</h3>
+                    <p>Contractors submit proposals, pricing, and experience details so owners can shortlist with better context.</p>
+                </div>
+            </div>
+            <div class="step-card">
+                <div class="step-number">03</div>
+                <div>
+                    <h3>Manage completion with trust</h3>
+                    <p>Selected teams coordinate through chat, update project status, complete work, and close with feedback.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="role-section">
+        <div class="center-heading reveal">
+            <div class="section-kicker">Role-focused workflows</div>
+            <h2>Designed for both sides of the tender marketplace.</h2>
+            <p>Organizations need control and clarity. Contractors need discoverability and fair opportunity. Smart Tender supports both without adding extra complexity.</p>
+        </div>
+        <div class="roles-grid">
+            <article class="role-card reveal">
+                <img src="https://images.unsplash.com/photo-1560179707-f14e90ef3623?auto=format&fit=crop&w=1100&q=80" alt="Organization team planning a project">
+                <h3>For organizations</h3>
+                <p>Launch tenders, collect competitive bids, select the strongest contractor, and monitor project progress from a dedicated dashboard.</p>
+                <ul class="role-list">
+                    <li>Manage multiple tenders and payment status</li>
+                    <li>View bids, approve contractors, and track progress</li>
+                    <li>Capture ratings and feedback after delivery</li>
+                </ul>
+            </article>
+            <article class="role-card reveal delay-1">
+                <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1100&q=80" alt="Contractor workspace with project documents">
+                <h3>For contractors</h3>
+                <p>Find active tenders, submit focused proposals, track your bids, and build a stronger profile through completed work.</p>
+                <ul class="role-list">
+                    <li>Discover tenders that match your skills</li>
+                    <li>Submit proposals with budget and delivery details</li>
+                    <li>Track won projects and update project status</li>
+                </ul>
+            </article>
+        </div>
+    </section>
+
+    <section class="trust-strip reveal" aria-label="Trust and quality principles">
+        <div class="trust-item"><strong>Transparent</strong>Clear tender details and visible bid flow.</div>
+        <div class="trust-item"><strong>Efficient</strong>Less manual coordination, faster shortlisting.</div>
+        <div class="trust-item"><strong>Accountable</strong>Ratings, feedback, and project status tracking.</div>
+        <div class="trust-item"><strong>Scalable</strong>Useful for small teams and growing organizations.</div>
+    </section>
+
+    <section class="about-cta reveal">
+        <div>
+            <div class="section-kicker">Ready for better tendering?</div>
+            <h2>Move from scattered procurement to a cleaner digital tender room.</h2>
+            <p>Join the Smart Tender marketplace and create a more transparent way to source, bid, select, and deliver project work.</p>
+            <div class="hero-actions">
+                <a href="{% url 'register' %}" class="premium-btn primary">Create account</a>
+                <a href="/tenders" class="premium-btn secondary">View tenders</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+{% endblock %}

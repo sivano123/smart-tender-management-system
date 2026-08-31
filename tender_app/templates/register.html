@@ -1,0 +1,1270 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<div class="visme-style-container">
+
+    <!-- BLOBS -->
+    <div class="glow-blobs-container">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- PARTICLES -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- WAVES -->
+    <div class="waves-container">
+        <svg class="waves"
+             xmlns="http://www.w3.org/2000/svg"
+             xmlns:xlink="http://www.w3.org/1999/xlink"
+             viewBox="0 24 150 28"
+             preserveAspectRatio="none"
+             shape-rendering="auto">
+            <defs>
+                <path id="gentle-wave"
+                      d="M-160 44c30 0 58-18 88-18s58 18 88 18
+                      58-18 88-18 58 18 88 18 v44h-352z"/>
+            </defs>
+            <g class="parallax-waves">
+                <use xlink:href="#gentle-wave" x="48" y="0"/>
+                <use xlink:href="#gentle-wave" x="48" y="3"/>
+                <use xlink:href="#gentle-wave" x="48" y="5"/>
+                <use xlink:href="#gentle-wave" x="48" y="7"/>
+            </g>
+        </svg>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="visme-content-wrapper">
+
+        <!-- CHARACTER -->
+        <div class="visme-char-box">
+            <div class="character-wrapper">
+                <div class="char-glow"></div>
+                <img src="{% static 'images/hero.png' %}"
+                     alt="Character"
+                     class="visme-character">
+            </div>
+        </div>
+
+        <!-- FORM CARD -->
+        <div class="visme-form-card" id="register-card">
+
+            <h1 class="visme-title">Register now</h1>
+            <p class="visme-subtitle">Secure your spot in our professional tender network</p>
+
+            {% if messages %}
+                <div class="visme-alert-container">
+                    {% for message in messages %}
+                        <div class="visme-alert">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="visme-row">
+                    <div class="visme-input-box floating-label-group">
+                        <input type="text" name="username" placeholder=" " required autocomplete="username">
+                        <label>Username *</label>
+                    </div>
+                    <div class="visme-input-box floating-label-group">
+                        <input type="password" name="password" placeholder=" " required autocomplete="new-password">
+                        <label>Password *</label>
+                    </div>
+                </div>
+
+                <!-- ROLE -->
+                <div class="visme-input-box">
+                    <label class="select-label">Select Role *</label>
+                    <select name="role" id="role" onchange="showFields()" class="visme-select">
+                        <option value="user" selected>User</option>
+                        <option value="contractor">Contractor</option>
+                        <option value="organization">Organization</option>
+                    </select>
+                </div>
+
+                <!-- USER -->
+                <div id="user_fields" class="dynamic-group">
+                    <div class="visme-input-box floating-label-group">
+                        <input type="text" name="full_name" placeholder=" ">
+                        <label>Full Name</label>
+                    </div>
+                    <div class="visme-input-box floating-label-group">
+                        <input type="email" name="email" placeholder=" ">
+                        <label>Email</label>
+                    </div>
+                    <div class="visme-input-box floating-label-group">
+                        <input type="text" name="phone" placeholder=" ">
+                        <label>Phone</label>
+                    </div>
+                </div>
+
+                <!-- CONTRACTOR -->
+                <div id="contractor_fields" class="dynamic-group" style="display:none;">
+                    <div class="visme-input-box floating-label-group">
+                        <input type="text" name="name" placeholder=" ">
+                        <label>Business Name</label>
+                    </div>
+                    <div class="visme-row">
+                        <div class="visme-input-box floating-label-group">
+                            <input type="number" name="experience" placeholder=" ">
+                            <label>Experience (Years)</label>
+                        </div>
+                        <div class="visme-input-box floating-label-group">
+                            <input type="text" name="skills" placeholder=" ">
+                            <label>Skills</label>
+                        </div>
+                    </div>
+                    <div class="visme-input-box floating-label-group">
+                        <input type="email" name="email" placeholder=" ">
+                        <label>Email</label>
+                    </div>
+                    <div class="visme-input-box floating-label-group">
+                        <input type="text" name="phone" placeholder=" ">
+                        <label>Phone</label>
+                    </div>
+                </div>
+
+                <!-- ORGANIZATION -->
+                <div id="org_fields" class="dynamic-group" style="display:none;">
+                    <div class="visme-input-box floating-label-group">
+                        <input type="text" name="org_name" placeholder=" ">
+                        <label>Organization Name</label>
+                    </div>
+                    <div class="visme-input-box floating-label-group">
+                        <textarea name="address" placeholder=" "></textarea>
+                        <label>Official Address</label>
+                    </div>
+                    <div class="visme-input-box floating-label-group">
+                        <input type="email" name="email" placeholder=" ">
+                        <label>Official Email</label>
+                    </div>
+                </div>
+
+                <!-- BUTTON -->
+                <button type="submit" class="visme-btn">Register Account</button>
+
+            </form>
+
+            <p class="visme-footer">
+                Already have an account? <a href="/login">Login here</a>
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+    /* ── Theme Variables (mirrors login.html exactly) ── */
+    :root {
+        --primary-color: #4A6CF7;
+        --primary-hover: #3a56d4;
+        --card-bg: rgba(255, 255, 255, 0.08);
+        --card-border: rgba(255, 255, 255, 0.15);
+        --card-shadow: 0 30px 60px rgba(0, 0, 0, 0.4), 0 0 80px rgba(74, 108, 247, 0.15);
+        --text-main: #ffffff;
+        --text-sub: rgba(255, 255, 255, 0.7);
+        --input-bg: rgba(255, 255, 255, 0.05);
+        --input-border: rgba(255, 255, 255, 0.15);
+        --input-focus-border: #4A6CF7;
+        --input-focus-shadow: 0 0 20px rgba(74, 108, 247, 0.35);
+        --label-color: rgba(255, 255, 255, 0.6);
+        --footer-color: rgba(255, 255, 255, 0.55);
+        --link-color: #00d2ff;
+        --blob-opacity: 0.35;
+    }
+
+    body.light-mode {
+        --card-bg: rgba(255, 255, 255, 0.75);
+        --card-border: rgba(255, 255, 255, 0.5);
+        --card-shadow: 0 30px 60px rgba(0, 0, 0, 0.08), 0 0 80px rgba(74, 108, 247, 0.08);
+        --text-main: #111111;
+        --text-sub: rgba(0, 0, 0, 0.6);
+        --input-bg: rgba(0, 0, 0, 0.03);
+        --input-border: rgba(0, 0, 0, 0.08);
+        --input-focus-border: #4A6CF7;
+        --input-focus-shadow: 0 0 20px rgba(74, 108, 247, 0.2);
+        --label-color: rgba(0, 0, 0, 0.5);
+        --footer-color: rgba(0, 0, 0, 0.5);
+        --link-color: #4A6CF7;
+        --blob-opacity: 0.25;
+    }
+
+    /* ── Body ── */
+    body {
+        margin: 0;
+        background: linear-gradient(135deg, #090d16 0%, #1e3a8a 50%, #0f172a 100%) !important;
+        font-family: 'Outfit', 'Inter', 'Segoe UI', Roboto, sans-serif;
+        overflow-x: hidden;
+        min-height: 100vh;
+        transition: background 0.8s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    }
+
+    body.light-mode {
+        background: linear-gradient(135deg, #f0f4fe 0%, #dbeafe 60%, #e2e8f0 100%) !important;
+    }
+
+    #main-content {
+        padding: 0 !important;
+        max-width: 100% !important;
+        background: transparent !important;
+    }
+
+    /* ── Blobs ── */
+    .glow-blobs-container {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        z-index: -2;
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    .blob {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(140px);
+        opacity: var(--blob-opacity);
+        mix-blend-mode: screen;
+        transition: opacity 0.8s ease;
+        will-change: transform;
+    }
+
+    body.light-mode .blob {
+        mix-blend-mode: multiply;
+        filter: blur(150px);
+    }
+
+    .blob-1 { top: 10%; left: 10%; width: 450px; height: 450px; background: #4A6CF7; animation: float1 25s infinite ease-in-out; }
+    .blob-2 { bottom: 10%; right: 10%; width: 500px; height: 500px; background: #00d2ff; animation: float2 30s infinite ease-in-out; }
+    .blob-3 { top: 40%; left: 45%; width: 350px; height: 350px; background: #9b51e0; animation: float3 20s infinite ease-in-out; }
+
+    @keyframes float1 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(70px,-60px) scale(1.15); } }
+    @keyframes float2 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-80px,80px) scale(1.2); } }
+    @keyframes float3 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(50px,60px) scale(0.85); } }
+
+    /* ── Particles ── */
+    #particles-canvas {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        z-index: -1;
+        pointer-events: none;
+    }
+
+    /* ── Waves ── */
+    .waves-container {
+        position: fixed;
+        bottom: 0; left: 0;
+        width: 100%;
+        height: 12vh;
+        min-height: 80px; max-height: 120px;
+        z-index: -1;
+        pointer-events: none;
+        filter: drop-shadow(0 -18px 34px rgba(74, 108, 247, 0.08));
+    }
+    .waves { position: relative; width: 100%; height: 100%; }
+
+    .parallax-waves > use {
+        animation: wave-motion 25s cubic-bezier(.55,.5,.45,.5) infinite;
+        transition: fill 0.8s ease, opacity 0.8s ease;
+    }
+    .parallax-waves > use:nth-child(1) { animation-delay: -2s; animation-duration: 9s;  fill: rgba(255,255,255,0.020); }
+    .parallax-waves > use:nth-child(2) { animation-delay: -3s; animation-duration: 13s; fill: rgba(255,255,255,0.030); }
+    .parallax-waves > use:nth-child(3) { animation-delay: -4s; animation-duration: 16s; fill: rgba(255,255,255,0.015); }
+    .parallax-waves > use:nth-child(4) { animation-delay: -5s; animation-duration: 24s; fill: rgba(255,255,255,0.045); }
+
+    body.light-mode .waves-container {
+        filter:
+            drop-shadow(0 -18px 32px rgba(74, 108, 247, 0.16))
+            drop-shadow(0 -6px 14px rgba(0, 210, 255, 0.12));
+    }
+
+    body.light-mode .parallax-waves > use:nth-child(1) { fill: rgba(0,210,255,0.105); }
+    body.light-mode .parallax-waves > use:nth-child(2) { fill: rgba(74,108,247,0.135); }
+    body.light-mode .parallax-waves > use:nth-child(3) { fill: rgba(128,90,213,0.080); }
+    body.light-mode .parallax-waves > use:nth-child(4) { fill: rgba(74,108,247,0.185); }
+
+    @keyframes wave-motion { 0% { transform: translate3d(-90px,0,0); } 100% { transform: translate3d(85px,0,0); } }
+
+    /* ── Layout ── */
+    .visme-style-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: calc(100vh - var(--nav-height, 64px) - 40px);
+        width: 100%;
+        padding: 40px 20px;
+        box-sizing: border-box;
+    }
+
+    .visme-content-wrapper {
+        display: flex;
+        align-items: center;
+        max-width: 1200px;
+        width: 100%;
+        gap: 60px;
+    }
+
+    /* ── Character ── */
+    .visme-char-box {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+        z-index: 5;
+    }
+
+    .character-wrapper {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        animation: floating 6s ease-in-out infinite;
+    }
+
+    @keyframes floating {
+        0%,100% { transform: translateY(0px) rotate(0deg); }
+        50%      { transform: translateY(-16px) rotate(0.8deg); }
+    }
+
+    .char-glow {
+        position: absolute;
+        width: 340px; height: 340px;
+        background: radial-gradient(circle, rgba(74,108,247,0.25) 0%, transparent 70%);
+        border-radius: 50%;
+        filter: blur(25px);
+        z-index: -1;
+        pointer-events: none;
+        transition: all 0.8s ease;
+    }
+    body.light-mode .char-glow {
+        background: radial-gradient(circle, rgba(74,108,247,0.12) 0%, transparent 70%);
+    }
+
+    .visme-character {
+        max-width: 92%;
+        height: min(62vh, 560px);
+        object-fit: contain;
+        filter: drop-shadow(0 24px 52px rgba(0,0,0,0.28));
+        pointer-events: none;
+    }
+
+    /* ── Form Card ── 
+       SAME FIX as login.html:
+       - cardFadeIn only animates opacity (no transform in keyframe)
+       - No transform-style: preserve-3d (breaks backdrop-filter)
+       - No will-change on the animated element
+       - JS owns all transforms exclusively after fade completes
+    ── */
+    .visme-form-card {
+        flex: 0 0 550px;
+        width: 100%;
+        background:
+            linear-gradient(145deg, rgba(255,255,255,0.08), rgba(255,255,255,0.015)),
+            var(--card-bg);
+        border: 1px solid rgba(255,255,255,0.16);
+        border-radius: 28px;
+        backdrop-filter: blur(25px) saturate(180%);
+        -webkit-backdrop-filter: blur(25px) saturate(180%);
+        padding: 20px 28px 18px;
+        box-shadow:
+            var(--card-shadow),
+            inset 0 1px 0 rgba(255,255,255,0.16),
+            0 0 52px rgba(74,108,247,0.18);
+        z-index: 5;
+        position: relative;
+        overflow: hidden;
+        /* Fade-in via opacity ONLY — JS controls transform exclusively */
+        opacity: 0;
+        animation: cardFadeIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        /* Theme transitions only, never transform */
+        transition: background 0.8s ease, border-color 0.8s ease, box-shadow 0.8s ease;
+    }
+
+    body.light-mode .visme-form-card {
+        background:
+            linear-gradient(145deg, rgba(255,255,255,0.72), rgba(235,249,255,0.42)),
+            var(--card-bg);
+        border-color: rgba(74,108,247,0.20);
+        box-shadow:
+            var(--card-shadow),
+            inset 0 1px 0 rgba(255,255,255,0.9),
+            0 0 48px rgba(0,210,255,0.18);
+    }
+
+    /* Opacity-only fade — no transform conflict with JS tilt */
+    @keyframes cardFadeIn {
+        0%   { opacity: 0; }
+        100% { opacity: 1; }
+    }
+
+    /* Subtle glass sheen on hover */
+    .visme-form-card::before {
+        content: "";
+        position: absolute;
+        top: -10%; left: -20%;
+        width: 140%; height: 60%;
+        background: linear-gradient(120deg, rgba(255,255,255,0.06), rgba(255,255,255,0));
+        transform: rotate(-18deg);
+        border-radius: 28px;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.6s ease;
+        mix-blend-mode: overlay;
+    }
+    .visme-form-card:hover::before { opacity: 0.06; }
+
+    .visme-form-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        padding: 3px;
+        border-radius: inherit;
+        pointer-events: none;
+        background: conic-gradient(
+            from var(--electric-angle, 0deg),
+            rgba(0,210,255,0.08) 0deg,
+            rgba(0,210,255,0.08) 42deg,
+            rgba(0,210,255,1) 70deg,
+            rgba(255,255,255,1) 84deg,
+            rgba(74,108,247,1) 102deg,
+            rgba(128,90,213,0.96) 122deg,
+            rgba(0,210,255,0.08) 154deg,
+            rgba(0,210,255,0.08) 360deg
+        );
+        -webkit-mask:
+            linear-gradient(#000 0 0) content-box,
+            linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask:
+            linear-gradient(#000 0 0) content-box,
+            linear-gradient(#000 0 0);
+        mask-composite: exclude;
+        animation: electricBorder 6s linear infinite;
+        filter:
+            drop-shadow(0 0 8px rgba(0,210,255,0.85))
+            drop-shadow(0 0 16px rgba(74,108,247,0.6));
+        opacity: 1;
+    }
+
+    @property --electric-angle {
+        syntax: "<angle>";
+        inherits: false;
+        initial-value: 0deg;
+    }
+
+    @keyframes electricBorder {
+        to { --electric-angle: 360deg; }
+    }
+
+    /* ── Titles ── */
+    .visme-title {
+        margin: 0 0 7px;
+        font-size: 2.05rem;
+        color: var(--text-main);
+        font-weight: 800;
+        letter-spacing: 0;
+        transition: color 0.8s ease;
+    }
+
+    .visme-subtitle {
+        color: var(--text-sub);
+        margin-bottom: 24px;
+        font-size: 0.95rem;
+        transition: color 0.8s ease;
+    }
+
+    /* ── Alert ── */
+    .visme-alert-container { margin-bottom: 24px; }
+    .visme-alert {
+        padding: 12px 16px;
+        border-radius: 12px;
+        background: rgba(239,68,68,0.12);
+        border: 1px solid rgba(239,68,68,0.25);
+        color: #f87171;
+        font-size: 0.9rem;
+        font-weight: 500;
+        animation: slideDownAlert 0.4s cubic-bezier(0.16,1,0.3,1) forwards;
+    }
+    body.light-mode .visme-alert {
+        background: rgba(239,68,68,0.08);
+        border-color: rgba(239,68,68,0.2);
+        color: #ef4444;
+    }
+    @keyframes slideDownAlert {
+        from { opacity: 0; transform: translateY(-10px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Row ── */
+    .visme-row { display: flex; gap: 18px; }
+    .visme-row > .visme-input-box { flex: 1; }
+
+    /* ── Inputs (non-floating) ── */
+    .visme-input-box { margin-bottom: 14px; }
+
+    .visme-form-card form > .visme-input-box,
+    .dynamic-group > .visme-input-box {
+        width: 88%;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .visme-input-box .select-label {
+        display: block;
+        margin-bottom: 7px;
+        font-weight: 600;
+        font-size: 0.86rem;
+        color: var(--label-color);
+        transition: color 0.8s ease;
+    }
+
+    .visme-select {
+        width: 100%;
+        height: 48px;
+        padding: 12px 18px;
+        border: 1.5px solid var(--input-border);
+        border-radius: 16px;
+        font-size: 0.95rem;
+        color: var(--text-main);
+        background: var(--input-bg);
+        outline: none;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 8px 22px rgba(0,0,0,0.06);
+        transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease, color 0.8s ease, transform 0.25s ease;
+        box-sizing: border-box;
+        cursor: pointer;
+        font-family: inherit;
+        appearance: none;
+        -webkit-appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.5)' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        padding-right: 42px;
+    }
+
+    body.light-mode .visme-select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='rgba(0,0,0,0.4)' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-color: var(--input-bg);
+    }
+
+    .visme-select option {
+        background: #1e3a8a;
+        color: #ffffff;
+    }
+    body.light-mode .visme-select option {
+        background: #ffffff;
+        color: #111111;
+    }
+
+    .visme-select:focus {
+        border-color: var(--input-focus-border);
+        box-shadow:
+            var(--input-focus-shadow),
+            0 0 0 4px rgba(0,210,255,0.08),
+            0 14px 28px rgba(74,108,247,0.14);
+        background-color: rgba(255,255,255,0.08);
+        transform: translateY(-1px);
+    }
+    body.light-mode .visme-select:focus {
+        background-color: #ffffff;
+    }
+
+    body.light-mode .floating-label-group input,
+    body.light-mode .floating-label-group textarea,
+    body.light-mode .visme-select {
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 10px 24px rgba(74,108,247,0.08);
+    }
+
+    /* ── Floating Labels ── */
+    .floating-label-group {
+        position: relative;
+        margin-bottom: 14px;
+    }
+
+    .floating-label-group input,
+    .floating-label-group textarea {
+        width: 100%;
+        padding: 21px 14px 7px 14px;
+        height: 52px;
+        background:
+            linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02)),
+            var(--input-bg);
+        border: 1.5px solid var(--input-border);
+        border-radius: 16px;
+        color: var(--text-main);
+        font-size: 0.9rem;
+        font-family: inherit;
+        outline: none;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 8px 22px rgba(0,0,0,0.06);
+        transition: border-color 240ms ease, box-shadow 240ms ease, background 240ms ease, transform 240ms ease;
+        box-sizing: border-box;
+    }
+
+    .floating-label-group textarea {
+        height: auto;
+        min-height: 84px;
+        resize: none;
+        padding-top: 28px;
+        line-height: 1.35;
+    }
+
+    .floating-label-group label {
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 0.9rem;
+        color: var(--label-color);
+        transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+        pointer-events: none;
+        font-weight: 500;
+    }
+
+    .floating-label-group textarea ~ label {
+        top: 20px;
+        transform: none;
+    }
+
+    .floating-label-group input:focus ~ label,
+    .floating-label-group input:not(:placeholder-shown) ~ label,
+    .floating-label-group textarea:focus ~ label,
+    .floating-label-group textarea:not(:placeholder-shown) ~ label {
+        top: 7px;
+        transform: none;
+        font-size: 0.68rem;
+        line-height: 1;
+        color: var(--primary-color);
+        font-weight: 600;
+    }
+
+    .floating-label-group input:hover,
+    .floating-label-group textarea:hover,
+    .visme-select:hover {
+        border-color: rgba(0,210,255,0.45);
+        box-shadow:
+            inset 0 1px 0 rgba(255,255,255,0.14),
+            0 12px 26px rgba(74,108,247,0.12),
+            0 0 18px rgba(0,210,255,0.10);
+        transform: translateY(-1px);
+    }
+
+    .floating-label-group input:focus,
+    .floating-label-group textarea:focus {
+        border-color: var(--input-focus-border);
+        box-shadow:
+            var(--input-focus-shadow),
+            0 0 0 4px rgba(0,210,255,0.08),
+            0 16px 30px rgba(74,108,247,0.16);
+        background:
+            linear-gradient(135deg, rgba(0,210,255,0.12), rgba(74,108,247,0.06)),
+            rgba(255,255,255,0.08);
+        transform: translateY(-2px);
+    }
+    body.light-mode .floating-label-group input:focus,
+    body.light-mode .floating-label-group textarea:focus {
+        background: #ffffff;
+    }
+
+    /* ── Button ── */
+    .visme-btn {
+        width: 100%;
+        height: 50px;
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 16px;
+        font-size: 0.96rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
+        margin-top: 8px;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        box-shadow: 0 8px 20px rgba(74,108,247,0.35);
+    }
+    .visme-btn:hover {
+        background-color: var(--primary-hover);
+        transform: translateY(-3px);
+        box-shadow: 0 14px 28px rgba(74,108,247,0.5), 0 0 15px rgba(74,108,247,0.3);
+    }
+    .visme-btn:active {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 12px rgba(74,108,247,0.4);
+    }
+
+    /* ── Footer ── */
+    .visme-footer {
+        text-align: center;
+        margin-top: 20px;
+        color: var(--footer-color);
+        font-size: 0.9rem;
+        transition: color 0.8s ease;
+    }
+    .visme-footer a {
+        color: var(--link-color);
+        text-decoration: none;
+        font-weight: 700;
+        transition: all 0.3s;
+    }
+    .visme-footer a:hover { text-shadow: 0 0 10px rgba(0,210,255,0.2); }
+
+    /* ── Navbar overrides (same as login) ── */
+    #navbar {
+        background: rgba(255,255,255,0.08) !important;
+        backdrop-filter: blur(25px) saturate(180%) !important;
+        -webkit-backdrop-filter: blur(25px) saturate(180%) !important;
+        border: 1px solid rgba(255,255,255,0.15) !important;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.25), inset 0 1px 1px rgba(255,255,255,0.1) !important;
+        transition: background 0.8s ease, border-color 0.8s ease, box-shadow 0.8s ease !important;
+    }
+    body.light-mode #navbar {
+        background: rgba(255,255,255,0.45) !important;
+        border: 1px solid rgba(0,0,0,0.08) !important;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.05), inset 0 1px 1px rgba(255,255,255,0.3) !important;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 950px) {
+        .visme-content-wrapper { flex-direction: column; gap: 40px; align-items: center; }
+        .visme-char-box { display: flex; justify-content: center; max-width: 320px; }
+        .visme-character { max-width: 70%; }
+        .visme-form-card { flex: none; width: 100%; padding: 26px 24px; }
+        .visme-row { flex-direction: column; gap: 0; }
+        .char-glow { width: 250px; height: 250px; }
+    }
+
+    /* Premium SaaS auth enhancements */
+    .visme-content-wrapper { max-width: 1440px; gap: clamp(28px, 5vw, 70px); }
+    .visme-char-box { flex-direction: column; align-items: stretch; gap: 24px; }
+
+    .auth-hero-panel {
+        position: relative; z-index: 6; overflow: hidden;
+        padding: 26px; border-radius: 28px;
+        border: 1px solid rgba(255,255,255,0.16);
+        background: linear-gradient(135deg, rgba(255,255,255,0.11), rgba(255,255,255,0.035)), rgba(10,15,30,0.34);
+        box-shadow: 0 24px 70px rgba(0,0,0,0.24), inset 0 1px 0 rgba(255,255,255,0.16);
+        backdrop-filter: blur(24px) saturate(170%);
+        -webkit-backdrop-filter: blur(24px) saturate(170%);
+    }
+    .auth-hero-panel::before {
+        content: ""; position: absolute; inset: -2px; z-index: -1;
+        background: radial-gradient(circle at 15% 0%, rgba(0,210,255,0.24), transparent 34%), radial-gradient(circle at 88% 8%, rgba(155,81,224,0.22), transparent 30%);
+    }
+    .auth-kicker {
+        display: inline-flex; margin-bottom: 12px; color: #7dd3fc;
+        font-size: 0.78rem; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase;
+    }
+    .auth-hero-panel h2 {
+        margin: 0; color: var(--text-main);
+        font-size: clamp(1.85rem, 3vw, 3.2rem); line-height: 1.04; letter-spacing: 0;
+    }
+    .auth-hero-panel p {
+        max-width: 620px; margin: 14px 0 0; color: var(--text-sub);
+        line-height: 1.72; font-size: 1rem;
+    }
+    .auth-feature-grid, .auth-stats-grid {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px;
+    }
+    .auth-feature, .auth-stat, .achievement-card, .onboard-step {
+        border: 1px solid rgba(255,255,255,0.14);
+        background: rgba(255,255,255,0.075);
+        box-shadow: 0 14px 32px rgba(0,0,0,0.16);
+        backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    }
+    .auth-feature {
+        display: flex; align-items: center; gap: 10px; min-height: 58px;
+        padding: 12px; border-radius: 18px; color: var(--text-main); font-weight: 800;
+        transition: transform 220ms ease, border-color 220ms ease;
+    }
+    .auth-feature:hover, .auth-stat:hover, .onboard-step:hover { transform: translateY(-3px); border-color: rgba(0,210,255,0.42); }
+    .auth-feature i {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 34px; height: 34px; border-radius: 12px; color: #031827;
+        background: linear-gradient(135deg, #7dd3fc, #38bdf8);
+    }
+    .auth-stat { min-height: 78px; padding: 14px; border-radius: 18px; }
+    .auth-stat strong { display: block; color: var(--text-main); font-size: 1.35rem; font-weight: 950; line-height: 1; }
+    .auth-stat span { display: block; margin-top: 7px; color: var(--text-sub); font-size: 0.78rem; font-weight: 700; }
+
+    .onboarding-timeline {
+        display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 20px;
+    }
+    .onboard-step {
+        min-height: 76px; padding: 10px; border-radius: 16px; color: var(--text-main);
+        font-size: 0.74rem; font-weight: 850; line-height: 1.25;
+        transition: transform 220ms ease, border-color 220ms ease;
+    }
+    .onboard-step span {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 26px; height: 26px; margin-bottom: 8px; border-radius: 50%;
+        color: #031827; background: #7dd3fc; font-weight: 950;
+    }
+
+    .achievement-card {
+        position: absolute; z-index: 7; display: inline-flex; align-items: center; gap: 9px;
+        padding: 10px 12px; border-radius: 999px; color: var(--text-main);
+        font-size: 0.78rem; font-weight: 850; animation: float-card 5.5s ease-in-out infinite;
+    }
+    .achievement-card i { color: #7dd3fc; }
+    .achievement-one { left: 8%; top: 7%; }
+    .achievement-two { right: 5%; top: 34%; animation-delay: -1.5s; }
+    .achievement-three { left: 18%; bottom: 10%; animation-delay: -3s; }
+    @keyframes float-card { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+
+    .visme-form-card {
+        border-color: rgba(0,210,255,0.28);
+        box-shadow: var(--card-shadow), 0 0 0 1px rgba(0,210,255,0.08), 0 0 55px rgba(0,210,255,0.16), inset 0 1px 0 rgba(255,255,255,0.18);
+    }
+    .visme-btn {
+        position: relative; overflow: hidden;
+        background: linear-gradient(135deg, #00d2ff, #4A6CF7 58%, #9b51e0);
+        box-shadow: 0 18px 42px rgba(74,108,247,0.36), 0 0 22px rgba(0,210,255,0.18);
+    }
+    .visme-btn::before {
+        content: ""; position: absolute; inset: 0;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.32), transparent);
+        transform: translateX(-120%); transition: transform 720ms ease;
+    }
+    .visme-btn:hover::before { transform: translateX(120%); }
+    body.light-mode .auth-hero-panel, body.light-mode .auth-feature, body.light-mode .auth-stat,
+    body.light-mode .achievement-card, body.light-mode .onboard-step {
+        background: rgba(255,255,255,0.64); border-color: rgba(74,108,247,0.18);
+    }
+    @media (max-width: 950px) {
+        .visme-char-box { max-width: 100% !important; width: 100%; }
+        .auth-hero-panel { width: 100%; }
+        .character-wrapper { min-height: 260px; }
+        .achievement-card { display: none; }
+    }
+    @media (max-width: 720px) {
+        .onboarding-timeline { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+        .auth-feature-grid, .auth-stats-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Clean character-centered auth layout */
+    .visme-style-container::before {
+        content: "";
+        position: fixed;
+        left: var(--mouse-x, 50vw);
+        top: var(--mouse-y, 42vh);
+        width: 360px;
+        height: 360px;
+        transform: translate(-50%, -50%);
+        border-radius: 999px;
+        background: radial-gradient(circle, rgba(0,210,255,0.14), transparent 68%);
+        pointer-events: none;
+        z-index: -1;
+    }
+
+    .visme-content-wrapper {
+        max-width: 1280px;
+        gap: clamp(42px, 7vw, 96px);
+    }
+
+    .visme-char-box {
+        flex: 1.08;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        min-height: 650px;
+    }
+
+    .character-wrapper {
+        min-height: 620px;
+        width: min(680px, 100%);
+    }
+
+    .character-wrapper::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: 58px;
+        width: 58%;
+        height: 36px;
+        transform: translateX(-50%);
+        border-radius: 999px;
+        background: radial-gradient(ellipse, rgba(0,0,0,0.34), transparent 70%);
+        filter: blur(10px);
+        z-index: -1;
+        animation: shadowPulse 6s ease-in-out infinite;
+    }
+
+    .char-glow {
+        width: 520px;
+        height: 520px;
+        background:
+            radial-gradient(circle, rgba(0,210,255,0.30) 0%, transparent 62%),
+            radial-gradient(circle at 70% 30%, rgba(155,81,224,0.24), transparent 58%);
+        filter: blur(32px);
+    }
+
+    .visme-character {
+        max-width: min(96%, 620px);
+        width: min(96%, 620px);
+        filter: drop-shadow(0 32px 58px rgba(0,0,0,0.34));
+        animation: characterFloat 6s ease-in-out infinite;
+    }
+
+    .achievement-card {
+        min-height: 42px;
+        padding: 10px 13px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, rgba(255,255,255,0.14), rgba(255,255,255,0.055));
+        border-color: rgba(255,255,255,0.18);
+        box-shadow: 0 18px 44px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.18);
+    }
+
+    .achievement-one { left: 4%; top: 13%; }
+    .achievement-two { right: 4%; top: 15%; }
+    .achievement-three { left: 0; top: 43%; animation-delay: -1.2s; }
+    .achievement-four { right: 0; top: 44%; animation-delay: -2s; }
+    .achievement-five { left: 8%; bottom: 14%; animation-delay: -2.8s; }
+    .achievement-six { right: 8%; bottom: 13%; animation-delay: -3.4s; }
+    .achievement-seven { left: 26%; top: 5%; animation-delay: -1.8s; }
+    .achievement-eight { right: 22%; bottom: 5%; animation-delay: -4s; }
+
+    @keyframes characterFloat {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-18px) rotate(0.8deg); }
+    }
+
+    @keyframes shadowPulse {
+        0%, 100% { opacity: 0.72; transform: translateX(-50%) scale(1); }
+        50% { opacity: 0.48; transform: translateX(-50%) scale(0.86); }
+    }
+
+    @media (max-width: 950px) {
+        .visme-char-box {
+            min-height: 460px;
+            max-width: 100% !important;
+        }
+        .character-wrapper {
+            min-height: 440px;
+        }
+        .visme-character {
+            width: min(88%, 440px);
+            max-width: min(88%, 440px);
+        }
+        .achievement-card {
+            display: inline-flex;
+            font-size: 0.68rem;
+        }
+        .achievement-seven,
+        .achievement-eight {
+            display: none;
+        }
+    }
+
+    @media (max-width: 620px) {
+        .visme-char-box { min-height: 330px; }
+        .character-wrapper { min-height: 320px; }
+        .achievement-card { display: none; }
+    }
+
+    /* Final clean balance: compact register card and wave visibility */
+    .visme-style-container {
+        padding: 24px 24px 116px;
+        align-items: center;
+    }
+
+    .visme-content-wrapper {
+        align-items: center;
+        max-width: 1180px;
+        gap: clamp(44px, 7vw, 88px);
+    }
+
+    .visme-char-box {
+        min-height: 560px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .character-wrapper {
+        min-height: 540px;
+        width: min(560px, 100%);
+    }
+
+    .char-glow {
+        width: 460px;
+        height: 460px;
+        background: radial-gradient(circle, rgba(0,210,255,0.26) 0%, rgba(74,108,247,0.12) 44%, transparent 70%);
+        filter: blur(34px);
+    }
+
+    .visme-character {
+        width: min(94%, 540px);
+        max-width: min(94%, 540px);
+    }
+
+    .character-wrapper::after {
+        bottom: 72px;
+        width: 54%;
+        height: 30px;
+        opacity: 0.68;
+    }
+
+    .visme-form-card {
+        flex-basis: 500px;
+        padding: 18px 24px 14px;
+        max-height: calc(100vh - 190px);
+        overflow-y: auto;
+        scrollbar-width: thin;
+    }
+
+    .visme-title {
+        font-size: 1.78rem;
+        margin-bottom: 4px;
+    }
+
+    .visme-subtitle {
+        margin-bottom: 16px;
+        font-size: 0.88rem;
+    }
+
+    .visme-input-box,
+    .floating-label-group {
+        margin-bottom: 10px;
+    }
+
+    .floating-label-group input {
+        height: 50px;
+        padding-top: 21px;
+        padding-bottom: 7px;
+    }
+
+    .visme-select {
+        height: 44px;
+    }
+
+    .floating-label-group textarea {
+        min-height: 82px;
+        padding-top: 28px;
+    }
+
+    .visme-btn {
+        height: 46px;
+        margin-top: 4px;
+    }
+
+    .visme-footer {
+        margin-top: 12px;
+        margin-bottom: 0;
+        font-size: 0.84rem;
+    }
+
+    @media (max-width: 950px) {
+        .visme-style-container { padding-bottom: 118px; }
+        .visme-content-wrapper { gap: 28px; }
+        .visme-char-box { min-height: 350px; }
+        .character-wrapper { min-height: 340px; }
+        .visme-character { width: min(82%, 380px); max-width: min(82%, 380px); }
+        .char-glow { width: 310px; height: 310px; }
+        .character-wrapper::after { bottom: 38px; }
+        .visme-form-card {
+            max-height: none;
+            overflow: visible;
+        }
+    }
+</style>
+
+<script>
+
+/* ── Role Switch (unchanged) ── */
+document.querySelectorAll('.auth-counter').forEach(counter => {
+    const target = Number(counter.dataset.target || 0);
+    const start = performance.now();
+    const duration = 900;
+    function tick(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const value = Math.round(target * (1 - Math.pow(1 - progress, 3)));
+        counter.textContent = value.toLocaleString('en-IN');
+        if (progress < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+});
+
+function showFields() {
+    const role = document.getElementById("role").value;
+    ["user_fields", "contractor_fields", "org_fields"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = "none";
+    });
+    const map = { user: "user_fields", contractor: "contractor_fields", organization: "org_fields" };
+    const target = document.getElementById(map[role]);
+    if (target) target.style.display = "block";
+}
+
+/* ── Character Parallax (unchanged) ── */
+const character = document.querySelector('.visme-character');
+const charBox   = document.querySelector('.visme-char-box');
+window.addEventListener('mousemove', (event) => {
+    document.documentElement.style.setProperty('--mouse-x', `${event.clientX}px`);
+    document.documentElement.style.setProperty('--mouse-y', `${event.clientY}px`);
+});
+if (character && charBox) {
+    window.addEventListener('mousemove', (e) => {
+        const rect    = charBox.getBoundingClientRect();
+        const moveX   = (e.clientX - (rect.left + rect.width  / 2)) * 0.025;
+        const moveY   = (e.clientY - (rect.top  + rect.height / 2)) * 0.025;
+        character.style.transform = `translate3d(${moveX}px,${moveY}px,0)`;
+    });
+}
+
+/* ── Particles (unchanged) ── */
+const canvas = document.getElementById('particles-canvas');
+if (canvas) {
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    const resize = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
+    window.addEventListener('resize', resize);
+    resize();
+
+    class Particle {
+        constructor() {
+            this.x      = Math.random() * canvas.width;
+            this.y      = Math.random() * canvas.height;
+            this.size   = Math.random() * 2 + 1;
+            this.speedX = Math.random() * 0.3 - 0.15;
+            this.speedY = Math.random() * 0.3 - 0.15;
+            this.alpha  = Math.random() * 0.55 + 0.15;
+        }
+        update() {
+            this.x += this.speedX;
+            this.y += this.speedY;
+            if (this.x < 0 || this.x > canvas.width)  this.speedX *= -1;
+            if (this.y < 0 || this.y > canvas.height)  this.speedY *= -1;
+        }
+        draw() {
+            /* Respects light-mode particle colour — same as login.html */
+            const light = document.body.classList.contains('light-mode');
+            ctx.fillStyle = light
+                ? `rgba(74,108,247,${this.alpha})`
+                : `rgba(255,255,255,${this.alpha})`;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    for (let i = 0; i < 60; i++) particles.push(new Particle());
+
+    (function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => { p.update(); p.draw(); });
+        requestAnimationFrame(animateParticles);
+    })();
+}
+
+/* ── 3D Tilt + Float — identical implementation to login.html ──
+   Root causes of original breakage (same bugs as login page):
+   1. cardFadeIn keyframe animated transform → conflict with JS RAF writes
+   2. transform-style: preserve-3d → disables backdrop-filter in Chrome
+   3. animationend unreliable → fixed with single setTimeout(950ms)
+   ── */
+(function initTilt() {
+    const card = document.getElementById('register-card');
+    if (!card) return;
+
+    if (window.matchMedia('(hover: none)').matches) return;
+
+    const MAX_ROT     = 6;
+    const LERP        = 0.08;
+    const FLOAT_AMP   = 7;
+    const FLOAT_SECS  = 6;
+    const SCALE_HOVER = 1.018;
+
+    let targetRX = 0, targetRY = 0;
+    let rx = 0, ry = 0;
+    let currentScale = 1, targetScale = 1;
+    let isHover  = false;
+    let startTime = null;
+
+    function buildShadow(rx, ry, tiltFrac, hover, light) {
+        const sx  = (-ry * 1.6).toFixed(1);
+        const sy  = (30 + rx * 1.6).toFixed(1);
+        const glow = light
+            ? `0 0 ${80 + (hover ? 20 * tiltFrac : 0)}px rgba(74,108,247,${(0.08 + (hover ? 0.06 * tiltFrac : 0)).toFixed(3)})`
+            : `0 0 ${80 + (hover ? 40 * tiltFrac : 0)}px rgba(74,108,247,${(0.15 + (hover ? 0.15 * tiltFrac : 0)).toFixed(3)})`;
+        const base = light
+            ? `${sx}px ${sy}px 60px rgba(0,0,0,0.08)`
+            : `${sx}px ${sy}px 60px rgba(0,0,0,0.40)`;
+        return `${base}, ${glow}`;
+    }
+
+    function loop(ts) {
+        if (!startTime) startTime = ts;
+        const elapsed = (ts - startTime) / 1000;
+
+        rx += (targetRX - rx) * LERP;
+        ry += (targetRY - ry) * LERP;
+        currentScale += (targetScale - currentScale) * LERP;
+
+        const floatY = Math.sin((elapsed / FLOAT_SECS) * Math.PI * 2) * FLOAT_AMP;
+
+        card.style.transform =
+            `perspective(900px) translateY(${floatY.toFixed(2)}px) ` +
+            `rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg) ` +
+            `scale(${currentScale.toFixed(4)})`;
+
+        const tiltFrac = Math.min(1, Math.sqrt(rx*rx + ry*ry) / MAX_ROT);
+        const light    = document.body.classList.contains('light-mode');
+        card.style.boxShadow = buildShadow(rx, ry, tiltFrac, isHover, light);
+
+        requestAnimationFrame(loop);
+    }
+
+    card.addEventListener('mouseenter', () => {
+        isHover = true;
+        targetScale = SCALE_HOVER;
+    });
+
+    card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const nx   = Math.max(-1, Math.min(1, (e.clientX - (rect.left + rect.width  / 2)) / (rect.width  / 2)));
+        const ny   = Math.max(-1, Math.min(1, (e.clientY - (rect.top  + rect.height / 2)) / (rect.height / 2)));
+        targetRY   =  nx * MAX_ROT;
+        targetRX   = -ny * MAX_ROT;
+    });
+
+    card.addEventListener('mouseleave', () => {
+        isHover     = false;
+        targetRX    = 0;
+        targetRY    = 0;
+        targetScale = 1;
+    });
+
+    /* Start RAF after CSS opacity fade completes (0.9s) */
+    setTimeout(() => {
+        card.style.willChange = 'transform, box-shadow';
+        requestAnimationFrame(loop);
+    }, 950);
+})();
+
+/* ── On Load (unchanged) ── */
+window.onload = function () {
+    const urlParams = new URLSearchParams(window.location.search);
+    const roleParam = urlParams.get('role');
+    if (roleParam) {
+        const roleSelect = document.getElementById("role");
+        if (roleSelect) roleSelect.value = roleParam;
+    }
+    showFields();
+};
+
+</script>
+
+{% endblock %}

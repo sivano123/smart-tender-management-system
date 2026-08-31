@@ -1,0 +1,50 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.home),
+    path('tenders', views.tenders),
+    path('results', views.results),
+    path('about', views.about),
+    path('login', views.login, name='login'),
+    path('register', views.register_view, name='register'),
+    path('custom-admin', views.custom_admin_dashboard, name='custom_admin_dashboard'),
+    path('user-dashboard/', views.user_dashboard, name='user_dashboard'),
+    path('create-tender/', views.create_tender_process, name='create_tender_process'),
+    path('payment-success/', views.payment_verify, name='payment_verify'),
+    path('select-contractor/<int:bid_id>/', views.select_contractor, name='select_contractor'),
+    path('update-profile/', views.update_profile, name='update_profile'),
+    path('delete-tender/<int:tender_id>/', views.delete_tender, name='delete_tender'),
+    path('edit-tender/<int:tender_id>/', views.edit_tender, name='edit_tender'),
+    path('pay-tender/<int:tender_id>/', views.pay_tender, name='pay_tender'),
+    
+    # Contractor URLs
+    path('contractor-dashboard/', views.contractor_dashboard, name='contractor_dashboard'),
+    path('contractor-tenders/', views.contractor_tenders, name='contractor_tenders'),
+    path('contractor-tender/<int:tender_id>/', views.contractor_tender_detail, name='contractor_tender_detail'),
+    path('submit-bid/<int:tender_id>/', views.submit_bid, name='submit_bid'),
+    path('generate-proposal-ai/<int:tender_id>/', views.generate_proposal_ai, name='generate_proposal_ai'),
+    path('my-bids/', views.my_bids, name='my_bids'),
+    path('won-projects/', views.won_projects, name='won_projects'),
+    path('update-project-status/<int:tender_id>/', views.update_project_status, name='update_project_status'),
+    path('update-contractor-profile/', views.update_contractor_profile, name='update_contractor_profile'),
+    
+    # Organization URLs
+    path('org-dashboard/', views.org_dashboard, name='org_dashboard'),
+    path('org-create-tender/', views.org_create_tender, name='org_create_tender'),
+    path('org-my-tenders/', views.org_my_tenders, name='org_my_tenders'),
+    path('org-view-bids/<int:tender_id>/', views.org_view_bids, name='org_view_bids'),
+    path('org-accept-bid/<int:bid_id>/', views.org_accept_bid, name='org_accept_bid'),
+    path('org-reject-bid/<int:bid_id>/', views.org_reject_bid, name='org_reject_bid'),
+    path('org-project-management/<int:tender_id>/', views.org_project_management, name='org_project_management'),
+    path('org-save-review/<int:tender_id>/', views.org_save_review, name='org_save_review'),
+    path('org-update-profile/', views.org_update_profile, name='org_update_profile'),
+    path('org-contractor-profile/<int:profile_id>/', views.get_contractor_profile, name='get_contractor_profile'),
+    path('chat/<int:tender_id>/', views.chat_room, name='chat_room'),
+    path('chat/<int:tender_id>/get_messages/', views.get_chat_messages, name='get_chat_messages'),
+    path('chat/<int:tender_id>/send_message/', views.send_chat_message, name='send_chat_message'),
+    path('forgot-password/request/', views.forgot_password_request, name='forgot_password_request'),
+    path('forgot-password/verify/', views.forgot_password_verify, name='forgot_password_verify'),
+    path('logout', views.logout_view, name='logout'),
+    path('withdraw-bid/<int:bid_id>/', views.withdraw_bid, name='withdraw_bid'),
+]

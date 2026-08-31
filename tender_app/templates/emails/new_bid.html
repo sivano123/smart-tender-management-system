@@ -1,0 +1,48 @@
+{% extends 'emails/base_email.html' %}
+
+{% block subject %}New Bid Received: {{ tender_title }}{% endblock %}
+
+{% block content %}
+<h1 style="color: #ffffff; font-size: 24px; font-weight: 700; margin: 0 0 20px 0; text-align: left; letter-spacing: -0.5px;">New Bid Received!</h1>
+<p style="margin: 0 0 20px 0; font-size: 16px; line-height: 1.6; color: #cbd5e1;">Hello {{ org_name }},</p>
+<p style="margin: 0 0 20px 0; font-size: 16px; line-height: 1.6; color: #cbd5e1;">A contractor has submitted a new bid for your tender: <strong>{{ tender_title }}</strong>.</p>
+
+<div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 20px; margin-bottom: 30px;">
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="border-collapse: separate; mso-table-lspace: 0pt; mso-table-rspace: 0pt; width: 100%;">
+        <tr>
+            <td style="font-family: inherit; font-size: 14px; padding-bottom: 10px; color: #94a3b8; font-weight: bold; width: 150px;">Contractor:</td>
+            <td style="font-family: inherit; font-size: 14px; padding-bottom: 10px; color: #ffffff;">{{ contractor_name }}</td>
+        </tr>
+        <tr>
+            <td style="font-family: inherit; font-size: 14px; padding-bottom: 10px; color: #94a3b8; font-weight: bold;">Bid Amount:</td>
+            <td style="font-family: inherit; font-size: 14px; padding-bottom: 10px; color: #22c55e; font-weight: bold;">₹{{ amount }}</td>
+        </tr>
+        <tr>
+            <td style="font-family: inherit; font-size: 14px; color: #94a3b8; font-weight: bold; vertical-align: top;">Proposal Excerpt:</td>
+            <td style="font-family: inherit; font-size: 14px; color: #cbd5e1;">{{ proposal|truncatewords:40 }}</td>
+        </tr>
+    </table>
+</div>
+
+<table role="presentation" border="0" cellpadding="0" cellspacing="0" class="btn btn-primary" style="border-collapse: separate; mso-table-lspace: 0pt; mso-table-rspace: 0pt; box-sizing: border-box; width: 100%; margin-bottom: 30px;">
+    <tbody>
+        <tr>
+            <td align="left" style="font-family: inherit; font-size: 16px; vertical-align: top; padding-bottom: 15px;">
+                <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="border-collapse: separate; mso-table-lspace: 0pt; mso-table-rspace: 0pt; width: auto;">
+                    <tbody>
+                        <tr>
+                            <td style="font-family: inherit; font-size: 16px; vertical-align: top; border-radius: 12px; text-align: center; background-color: #3b82f6;">
+                                <a href="{{ login_url }}" target="_blank" style="border: solid 1px #3b82f6; border-radius: 12px; box-sizing: border-box; cursor: pointer; display: inline-block; font-size: 16px; font-weight: bold; margin: 0; padding: 12px 25px; text-decoration: none; text-transform: capitalize; background-color: #3b82f6; border-color: #3b82f6; color: #ffffff;">View Bids Received</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #cbd5e1;">Log in to view the full details and compare this bid with others using our Smart Score system.</p>
+<br>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #94a3b8;">Best regards,<br>The SmartTender Team</p>
+{% endblock %}

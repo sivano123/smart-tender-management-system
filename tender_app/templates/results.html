@@ -1,0 +1,480 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    .results-page {
+        --result-blue: #0d6efd;
+        --result-ink: #071635;
+        --result-muted: #5e6575;
+        --result-line: #d9dee8;
+        --result-card: #ffffff;
+        width: min(calc(100vw - 70px), 1500px);
+        margin-left: 50%;
+        transform: translateX(-50%);
+        margin-top: -18px;
+        margin-bottom: -20px;
+        padding: 44px 34px 58px;
+        color: var(--result-ink);
+        background:
+            radial-gradient(circle at 7% 0%, rgba(199, 230, 255, 0.72), transparent 24%),
+            radial-gradient(circle at 89% 0%, rgba(215, 235, 250, 0.9), transparent 34%),
+            linear-gradient(135deg, #eff9ff 0%, #ffffff 44%, #eef8ff 100%);
+        border-radius: 0;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .results-page::before,
+    .results-page::after {
+        content: "";
+        position: absolute;
+        pointer-events: none;
+        opacity: 0.68;
+    }
+
+    .results-page::before {
+        width: 820px;
+        height: 360px;
+        right: -120px;
+        top: 72px;
+        background: rgba(205, 231, 249, 0.62);
+        border-radius: 48% 0 0 58%;
+        transform: rotate(-7deg);
+    }
+
+    .results-page::after {
+        width: 500px;
+        height: 420px;
+        left: -190px;
+        bottom: -155px;
+        background: rgba(215, 239, 255, 0.72);
+        border-radius: 50%;
+    }
+
+    .results-shell {
+        position: relative;
+        z-index: 1;
+        max-width: 1420px;
+        margin: 0 auto;
+    }
+
+    .results-title {
+        margin: 0 0 38px;
+    }
+
+    .results-title h1 {
+        color: var(--result-ink);
+        font-size: clamp(2.25rem, 4vw, 3.35rem);
+        line-height: 1.08;
+        font-weight: 800;
+        letter-spacing: 0;
+        margin: 0;
+    }
+
+    .results-title h1 span {
+        color: var(--result-blue);
+    }
+
+    .title-rule {
+        width: 64px;
+        height: 4px;
+        margin-top: 18px;
+        border-radius: 99px;
+        background: var(--result-blue);
+    }
+
+    .award-list {
+        display: grid;
+        gap: 22px;
+    }
+
+    .award-card,
+    .empty-results {
+        background: var(--result-card);
+        border: 1px solid rgba(13, 110, 253, 0.07);
+        border-radius: 8px;
+        box-shadow: 0 8px 24px rgba(15, 32, 60, 0.12);
+    }
+
+    .award-card {
+        display: grid;
+        grid-template-columns: 92px minmax(0, 1fr) auto;
+        column-gap: 28px;
+        align-items: start;
+        padding: 32px 36px;
+    }
+
+    .award-icon {
+        width: 72px;
+        height: 72px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        color: var(--result-blue);
+        background: #eaf4ff;
+    }
+
+    .award-icon svg {
+        width: 38px;
+        height: 38px;
+        stroke: currentColor;
+    }
+
+    .award-main {
+        min-width: 0;
+    }
+
+    .award-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 28px;
+    }
+
+    .award-header h2 {
+        max-width: 620px;
+        color: var(--result-ink);
+        font-size: clamp(1.45rem, 2vw, 1.85rem);
+        line-height: 1.14;
+        font-weight: 800;
+        letter-spacing: 0;
+        margin: 0;
+    }
+
+    .details-link {
+        min-width: 168px;
+        height: 52px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        color: var(--result-blue);
+        border: 1.5px solid var(--result-blue);
+        border-radius: 6px;
+        background: #ffffff;
+        font-size: 1.02rem;
+        font-weight: 800;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .details-link:hover {
+        transform: translateY(-1px);
+        background: #f7fbff;
+        box-shadow: 0 8px 18px rgba(13, 110, 253, 0.16);
+    }
+
+    .details-link svg {
+        width: 22px;
+        height: 22px;
+        stroke: currentColor;
+    }
+
+    .award-details {
+        display: grid;
+        grid-template-columns: 1.1fr 1.1fr 1fr 1.05fr 1fr;
+        align-items: stretch;
+    }
+
+    .detail-column {
+        display: grid;
+        align-content: start;
+        gap: 24px;
+        min-width: 0;
+        padding: 0 32px;
+        border-left: 1px solid var(--result-line);
+    }
+
+    .detail-column:first-child {
+        padding-left: 0;
+        border-left: 0;
+    }
+
+    .detail-label {
+        display: block;
+        color: var(--result-muted);
+        font-size: 1rem;
+        line-height: 1.25;
+        margin-bottom: 5px;
+    }
+
+    .detail-value {
+        display: block;
+        color: var(--result-ink);
+        font-size: 1.15rem;
+        line-height: 1.25;
+        font-weight: 800;
+        overflow-wrap: anywhere;
+    }
+
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        width: fit-content;
+        min-height: 36px;
+        padding: 6px 13px;
+        border-radius: 6px;
+        font-size: 1rem;
+        font-weight: 800;
+    }
+
+    .status-completed {
+        color: #118536;
+        background: #c9f3d6;
+    }
+
+    .status-progress,
+    .status-pending {
+        color: #885700;
+        background: #ffe6a6;
+    }
+
+    .status-started {
+        color: #6b4700;
+        background: #ffe49b;
+    }
+
+    .rating-line {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .rating-stars {
+        color: #f9a602;
+        font-size: 1.26rem;
+        letter-spacing: 2px;
+        line-height: 1;
+        white-space: nowrap;
+    }
+
+    .rating-number {
+        color: var(--result-ink);
+        font-size: 1.08rem;
+        font-weight: 800;
+    }
+
+    .muted-value {
+        color: #737585;
+        font-weight: 800;
+    }
+
+    .empty-results {
+        padding: 54px 32px;
+        text-align: center;
+    }
+
+    .empty-results h2 {
+        color: var(--result-ink);
+        margin-bottom: 8px;
+        letter-spacing: 0;
+    }
+
+    .empty-results p {
+        color: var(--result-muted);
+        margin: 0;
+    }
+
+    body.light-mode .results-page h1,
+    body.light-mode .results-page h2,
+    body.light-mode .results-page h3,
+    body.light-mode .results-page p,
+    body.light-mode .results-page label {
+        color: inherit !important;
+    }
+
+    @media (max-width: 1180px) {
+        .award-card {
+            grid-template-columns: 74px minmax(0, 1fr);
+        }
+
+        .award-header {
+            align-items: flex-start;
+        }
+
+        .award-details {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            row-gap: 28px;
+        }
+
+        .detail-column:nth-child(4) {
+            padding-left: 0;
+            border-left: 0;
+        }
+    }
+
+    @media (max-width: 760px) {
+        .results-page {
+            width: calc(100vw - 28px);
+            padding: 34px 18px 42px;
+        }
+
+        .award-card {
+            grid-template-columns: 1fr;
+            gap: 18px;
+            padding: 24px 20px;
+        }
+
+        .award-icon {
+            width: 62px;
+            height: 62px;
+        }
+
+        .award-header {
+            flex-direction: column;
+            margin-bottom: 24px;
+        }
+
+        .details-link {
+            width: 100%;
+        }
+
+        .award-details {
+            grid-template-columns: 1fr;
+            gap: 18px;
+        }
+
+        .detail-column,
+        .detail-column:nth-child(4) {
+            gap: 18px;
+            padding: 0;
+            border-left: 0;
+            border-top: 1px solid var(--result-line);
+            padding-top: 18px;
+        }
+
+        .detail-column:first-child {
+            border-top: 0;
+            padding-top: 0;
+        }
+    }
+</style>
+
+<main class="results-page">
+    <div class="results-shell">
+        <header class="results-title">
+            <h1>Final award records<span>.</span></h1>
+            <div class="title-rule"></div>
+        </header>
+
+        <section class="award-list" aria-label="Final award records">
+            {% for tender in tenders %}
+            <article class="award-card">
+                <div class="award-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 21h8"></path>
+                        <path d="M12 17v4"></path>
+                        <path d="M7 4h10v4a5 5 0 0 1-10 0V4Z"></path>
+                        <path d="M17 5h3v2a4 4 0 0 1-4 4"></path>
+                        <path d="M7 5H4v2a4 4 0 0 0 4 4"></path>
+                    </svg>
+                </div>
+
+                <div class="award-main">
+                    <div class="award-header">
+                        <h2>{{ tender.title }}</h2>
+                        <a href="/contractor-tender/{{ tender.id }}/" class="details-link">
+                            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            View Details
+                        </a>
+                    </div>
+
+                    <div class="award-details">
+                        <div class="detail-column">
+                            <div>
+                                <span class="detail-label">Selected Contractor</span>
+                                <span class="detail-value">{{ tender.winner_detail.contractor_profile.name|default:tender.winner_detail.contractor_profile.user.username }}</span>
+                            </div>
+                            <div>
+                                <span class="detail-label">Budget</span>
+                                <span class="detail-value">Rs. {{ tender.budget }}</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-column">
+                            <div>
+                                <span class="detail-label">Winning Bid</span>
+                                <span class="detail-value">
+                                    {% if tender.winner_detail.winning_bid_amount %}
+                                        Rs. {{ tender.winner_detail.winning_bid_amount }}
+                                    {% elif tender.winning_bid %}
+                                        Rs. {{ tender.winning_bid.amount }}
+                                    {% else %}
+                                        Not recorded
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <div>
+                                <span class="detail-label">Location</span>
+                                <span class="detail-value">{{ tender.location|default:"India" }}</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-column">
+                            <div>
+                                <span class="detail-label">Total Bids</span>
+                                <span class="detail-value">{{ tender.bid_count }}</span>
+                            </div>
+                            <div>
+                                <span class="detail-label">Project Status</span>
+                                {% if tender.project_status == 'Completed' %}
+                                    <span class="status-pill status-completed">Completed</span>
+                                {% elif tender.project_status == 'In Progress' %}
+                                    <span class="status-pill status-progress">In Progress</span>
+                                {% elif tender.project_status == 'Pending' %}
+                                    <span class="status-pill status-pending">Pending</span>
+                                {% else %}
+                                    <span class="status-pill status-started">Not Started</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="detail-column">
+                            <div>
+                                <span class="detail-label">Expected Completion</span>
+                                <span class="detail-value">{{ tender.expected_completion|date:"F j, Y"|default:"To be updated" }}</span>
+                            </div>
+                            <div>
+                                <span class="detail-label">Rating</span>
+                                {% if tender.rating %}
+                                    <span class="rating-line">
+                                        <span class="rating-stars">
+                                            {% if tender.rating == 1 %}&#9733;{% elif tender.rating == 2 %}&#9733;&#9733;{% elif tender.rating == 3 %}&#9733;&#9733;&#9733;{% elif tender.rating == 4 %}&#9733;&#9733;&#9733;&#9733;{% else %}&#9733;&#9733;&#9733;&#9733;&#9733;{% endif %}
+                                        </span>
+                                        <span class="rating-number">{{ tender.rating }}</span>
+                                    </span>
+                                {% else %}
+                                    <span class="detail-value muted-value">Not rated yet</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        {% if tender.feedback %}
+                        <div class="detail-column">
+                            <div>
+                                <span class="detail-label">Feedback</span>
+                                <span class="detail-value">{{ tender.feedback }}</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+            {% empty %}
+            <div class="empty-results">
+                <h2>No tender results published yet</h2>
+                <p>Once an organization selects a contractor, the awarded tender will appear here with winner details.</p>
+            </div>
+            {% endfor %}
+        </section>
+    </div>
+</main>
+
+{% endblock %}

@@ -1,0 +1,523 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    .contractor-page {
+        --text-soft: rgba(255, 255, 255, 0.72);
+        --text-faint: rgba(255, 255, 255, 0.5);
+        --panel: rgba(255, 255, 255, 0.045);
+        --line: rgba(255, 255, 255, 0.12);
+        position: relative;
+        min-height: 80vh;
+    }
+
+    /* Background glow similar to tenders.html */
+    .contractor-page::before {
+        content: "";
+        position: absolute;
+        top: 60px;
+        right: -15%;
+        width: 500px;
+        height: 500px;
+        z-index: -1;
+        background: radial-gradient(circle, rgba(0, 210, 255, 0.15), transparent 70%);
+        filter: blur(10px);
+        animation: pageGlow 10s ease-in-out infinite;
+    }
+
+    @keyframes pageGlow {
+
+        0%,
+        100% {
+            transform: translate(0, 0) scale(1);
+            opacity: 0.6;
+        }
+
+        50% {
+            transform: translate(-30px, 30px) scale(1.1);
+            opacity: 0.9;
+        }
+    }
+
+    .page-hero {
+        padding: 50px 0 35px;
+        animation: fadeInDown 0.8s ease-out forwards;
+    }
+
+    @keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .kicker {
+        color: var(--primary);
+        font-size: 0.8rem;
+        font-weight: 800;
+        letter-spacing: 2.8px;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+        display: block;
+    }
+
+    .page-title {
+        font-size: clamp(2.2rem, 5vw, 3.8rem);
+        line-height: 1.1;
+        margin-bottom: 10px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #fff 0%, var(--primary) 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .page-subtitle {
+        color: var(--text-soft);
+        font-size: 1.1rem;
+        max-width: 600px;
+        margin-bottom: 30px;
+    }
+
+    /* Premium Filters */
+    .filters-panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        backdrop-filter: blur(25px) saturate(180%);
+        -webkit-backdrop-filter: blur(25px) saturate(180%);
+        padding: 28px;
+        border-radius: 28px;
+        margin-bottom: 60px;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .filters-panel::before {
+        content: "";
+        position: absolute;
+        top: -100px;
+        left: -100px;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(0, 210, 255, 0.08), transparent 70%);
+        pointer-events: none;
+    }
+
+    .filter-form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        align-items: end;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .filter-group label {
+        color: var(--text-faint);
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+    }
+
+    .filter-group input {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 12px 18px;
+        color: #fff;
+        font-size: 0.95rem;
+        outline: none;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .filter-group input:focus {
+        border-color: var(--primary);
+        background: rgba(255, 255, 255, 0.08);
+        box-shadow: 0 0 20px rgba(0, 210, 255, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.05);
+        transform: translateY(-1px);
+    }
+
+    .btn-search {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        color: #06111f;
+        border: none;
+        padding: 13px 26px;
+        border-radius: 14px;
+        font-weight: 800;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .btn-search:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px rgba(0, 210, 255, 0.35);
+        filter: brightness(1.1);
+    }
+
+    .btn-clear {
+        color: var(--text-soft);
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 48px;
+        padding: 0 20px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-clear:hover {
+        color: #fff;
+        transform: translateX(3px);
+    }
+
+    /* Tenders Grid */
+    .tenders-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+        gap: 30px;
+        animation: fadeInUp 1s ease-out forwards;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .tender-card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 30px;
+        padding: 30px;
+        backdrop-filter: blur(25px) saturate(180%);
+        -webkit-backdrop-filter: blur(25px) saturate(180%);
+        transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .tender-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, rgba(0, 210, 255, 0.1), transparent 50%);
+        pointer-events: none;
+        opacity: 0.5;
+    }
+
+    .tender-card:hover {
+        transform: translateY(-12px) scale(1.01);
+        border-color: var(--primary);
+        background: var(--panel);
+        box-shadow: 0 40px 80px rgba(0, 0, 0, 0.4);
+        filter: brightness(1.05);
+    }
+
+    .tender-card:hover .info-row {
+        color: #fff;
+    }
+
+    body.light-mode .tender-card:hover .info-row {
+        color: #000;
+    }
+
+    .tender-card h3 {
+        font-size: 1.55rem;
+        margin-bottom: 20px;
+        color: #fff;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+    }
+
+    .tender-info {
+        margin-bottom: 25px;
+        display: grid;
+        gap: 12px;
+    }
+
+    .info-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.95rem;
+        color: var(--text-soft);
+    }
+
+    .info-row i {
+        width: 20px;
+        color: var(--primary);
+        font-size: 1rem;
+        text-align: center;
+    }
+
+    .info-row strong {
+        color: #fff;
+        margin-left: auto;
+    }
+
+    .card-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .btn-details,
+    .btn-bid {
+        flex: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+        border-radius: 14px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.92rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        gap: 8px;
+    }
+
+    .btn-details {
+        background: rgba(255, 255, 255, 0.06);
+        color: #fff;
+        border: 1px solid var(--line);
+    }
+
+    .btn-details:hover {
+        background: rgba(255, 255, 255, 0.12);
+        border-color: var(--primary);
+        transform: translateY(-2px);
+    }
+
+    .btn-bid {
+        background: linear-gradient(135deg, var(--primary) 0%, #7ef0ff 100%);
+        color: #06111f;
+        box-shadow: 0 8px 20px rgba(0, 210, 255, 0.25);
+    }
+
+    .btn-bid:hover {
+        box-shadow: 0 15px 30px rgba(0, 210, 255, 0.4);
+        transform: translateY(-3px) scale(1.05);
+    }
+
+    .bid-status-container {
+        margin-top: 15px;
+        padding: 12px;
+        border-radius: 14px;
+        background: rgba(34, 197, 94, 0.08);
+        border: 1px solid rgba(34, 197, 94, 0.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        color: #4ade80;
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+
+    /* Empty State */
+    .empty-state {
+        grid-column: 1 / -1;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 30px;
+        padding: 80px 40px;
+        text-align: center;
+        color: var(--text-soft);
+        backdrop-filter: blur(20px);
+    }
+
+    .empty-icon {
+        font-size: 4rem;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 25px;
+        opacity: 0.5;
+    }
+
+    /* Light Mode */
+    body.light-mode .contractor-page {
+        --text-soft: rgba(30, 41, 59, 0.75);
+        --text-faint: rgba(30, 41, 59, 0.55);
+        --panel: rgba(255, 255, 255, 0.85);
+        --line: rgba(0, 0, 0, 0.08);
+    }
+
+    body.light-mode .page-title {
+        background: linear-gradient(135deg, #1e293b 0%, var(--primary) 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+    }
+
+    body.light-mode .tender-card h3,
+    body.light-mode .info-row strong {
+        color: #1e293b;
+    }
+
+    body.light-mode .btn-details {
+        background: #f1f5f9;
+        color: #1e293b;
+        border-color: rgba(0, 0, 0, 0.1);
+    }
+
+    body.light-mode .bid-status-container {
+        background: #f0fdf4;
+        color: #166534;
+        border-color: rgba(22, 101, 52, 0.2);
+    }
+
+    @media (max-width: 768px) {
+        .tenders-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-form {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="contractor-page">
+    <header class="page-hero">
+        <span class="kicker">Discovery Portal</span>
+        <h1 class="page-title">Available Tenders</h1>
+        <p class="page-subtitle">Browser the latest verified opportunities and grow your portfolio through professional
+            bidding.</p>
+    </header>
+
+    <section class="filters-panel">
+        <form method="GET" class="filter-form" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)) auto;">
+            <div class="filter-group">
+                <label>Keyword</label>
+                <input type="text" name="search" value="{{ search_q|default:'' }}" placeholder="Search by title...">
+            </div>
+            <div class="filter-group">
+                <label>Category</label>
+                <select name="category" style="width: 100%; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); border-radius: 14px; padding: 12px 18px; color: #fff; font-size: 0.95rem; outline: none; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);">
+                    <option value="" style="background: #222; color: #fff;">All Categories</option>
+                    <option value="IT" {% if category_filter == 'IT' %}selected{% endif %} style="background: #222; color: #fff;">IT</option>
+                    <option value="Construction" {% if category_filter == 'Construction' %}selected{% endif %} style="background: #222; color: #fff;">Construction</option>
+                    <option value="Electrical" {% if category_filter == 'Electrical' %}selected{% endif %} style="background: #222; color: #fff;">Electrical</option>
+                    <option value="Services" {% if category_filter == 'Services' %}selected{% endif %} style="background: #222; color: #fff;">Services</option>
+                    <option value="Others" {% if category_filter == 'Others' %}selected{% endif %} style="background: #222; color: #fff;">Others</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Max Budget</label>
+                <input type="number" name="budget_max" value="{{ budget_max|default:'' }}" placeholder="e.g. 50000">
+            </div>
+            <div class="filter-group">
+                <label>Deadline</label>
+                <input type="date" name="deadline" value="{{ deadline|default:'' }}">
+            </div>
+            <div style="display: flex; gap: 10px; align-items: flex-end;">
+                <button type="submit" class="btn-search">
+                    <i class="fas fa-filter"></i> Search
+                </button>
+                <a href="{% url 'contractor_tenders' %}" class="btn-clear" title="Reset Filters">
+                    <i class="fas fa-undo"></i>
+                </a>
+            </div>
+        </form>
+    </section>
+
+    <div class="tenders-grid">
+        {% for t in tenders %}
+        <article class="tender-card">
+            <div>
+                <h3>{{ t.title }}</h3>
+                <div class="tender-info">
+                    <div class="info-row">
+                        <i class="fas fa-list"></i>
+                        <span>Category</span>
+                        <strong style="color: #a855f7;">{{ t.category|default:"Others" }}</strong>
+                    </div>
+                    <div class="info-row">
+                        <i class="fas fa-indian-rupee-sign"></i>
+                        <span>Expected Budget</span>
+                        <strong>₹{{ t.budget }}</strong>
+                    </div>
+                    <div class="info-row">
+                        <i class="far fa-calendar-alt"></i>
+                        <span>Bidding Deadline</span>
+                        <strong>{{ t.deadline }}</strong>
+                    </div>
+                    <div class="info-row">
+                        <i class="fas fa-location-dot"></i>
+                        <span>Project Location</span>
+                        <strong>{{ t.location }}</strong>
+                    </div>
+                    <div class="info-row">
+                        <i class="fas fa-building"></i>
+                        <span>Organization</span>
+                        <strong>{{ t.user.username }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <div class="card-actions">
+                    <a href="{% url 'contractor_tender_detail' t.id %}" class="btn-details">
+                        <i class="fas fa-eye"></i> Details
+                    </a>
+                    {% if t.id not in bid_tender_ids %}
+                    <a href="{% url 'submit_bid' t.id %}" class="btn-bid">
+                        <i class="fas fa-paper-plane"></i> Place Bid
+                    </a>
+                    {% endif %}
+                </div>
+                {% if t.id in bid_tender_ids %}
+                <div class="bid-status-container">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Tender Applied Successfully</span>
+                </div>
+                {% endif %}
+            </div>
+        </article>
+        {% empty %}
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="fas fa-folder-open"></i>
+            </div>
+            <h2>No Tenders Found</h2>
+            <p>We couldn't find any active tenders matching your filters. Try adjusting your search or check back later
+                for new opportunities.</p>
+            <a href="{% url 'contractor_tenders' %}" class="btn-search"
+                style="display: inline-block; margin-top: 25px; text-decoration: none;">
+                Show All Tenders
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

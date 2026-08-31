@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dashboard | Smart Tender{% endblock %}</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --sidebar-width: 280px;
+            --sidebar-collapsed-width: 90px;
+            --primary-color: #00d2ff;
+            --secondary-color: #3a7bd5;
+            --bg-dark: #020205;
+            --card-bg: rgba(18, 18, 24, 0.6);
+            --sidebar-bg: rgba(6, 6, 12, 0.98);
+            --text-main: #ffffff;
+            --text-dim: #94a3b8;
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            --primary-glow: rgba(0, 210, 255, 0.2);
+            --neon-glow: 0 0 15px rgba(0, 210, 255, 0.4);
+        }
+
+        [data-theme="light"] {
+            --bg-dark: #f0f4f8;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --sidebar-bg: rgba(241, 245, 249, 0.95);
+            --text-main: #0f172a;
+            --text-dim: #475569;
+            --glass-border: rgba(0, 0, 0, 0.06);
+            --primary-glow: rgba(0, 210, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            display: flex;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--glass-border);
+            position: fixed;
+            left: 0;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            transition: var(--transition);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+        }
+
+        .sidebar-header {
+            padding: 40px 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+        }
+        .sidebar-header::after {
+            content: "";
+            position: absolute;
+            bottom: 0; left: 10%; width: 80%; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--glass-border), transparent);
+        }
+
+        .logo-box {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            box-shadow: 0 0 20px rgba(0, 210, 255, 0.3);
+        }
+
+        .logo-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: var(--logo-gradient, linear-gradient(135deg, #fff, var(--primary-color)));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 20px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 18px;
+            color: var(--text-dim);
+            text-decoration: none;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            transition: var(--transition);
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid transparent;
+            position: relative;
+            opacity: 0; /* For entry animation */
+            transform: translateX(-20px); /* For entry animation */
+        }
+
+        .nav-item i {
+            width: 24px;
+            font-size: 1.1rem;
+            margin-right: 15px;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-item:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.06);
+            transform: translateX(8px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        [data-theme="light"] .nav-item:hover {
+            color: var(--primary-color);
+            background: #fff;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-item:hover i {
+            transform: scale(1.25) rotate(-5deg);
+            color: var(--primary-color);
+            filter: drop-shadow(0 0 8px var(--primary-color));
+        }
+
+        .nav-item:active {
+            transform: scale(0.98);
+        }
+
+        .nav-item.active {
+            background: rgba(0, 210, 255, 0.07);
+            color: var(--primary-color);
+            border-left: 3px solid var(--primary-color);
+            box-shadow: 10px 0 30px rgba(0, 210, 255, 0.1);
+            filter: drop-shadow(var(--neon-glow));
+        }
+
+        .nav-item.active i {
+            color: var(--primary-color);
+        }
+
+        .nav-item span {
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        /* Entry Animation */
+        @keyframes slideInLeft {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .nav-item.animate-in {
+            animation: slideInLeft 0.5s forwards;
+        }
+
+        /* Notification Badge */
+        .notif-badge {
+            position: absolute;
+            top: 8px;
+            left: 32px;
+            background: #ef4444;
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 700;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2px;
+            border: 2px solid var(--sidebar-bg);
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
+            animation: badgeIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 5;
+        }
+
+        @keyframes badgeIn {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+
+        .pulse-animation {
+            animation: pulseBadge 2s infinite;
+        }
+
+        @keyframes pulseBadge {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        /* Button Press Effect */
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            border: 2px solid var(--glass-border);
+        }
+
+        .user-info {
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .user-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+        }
+
+        /* Sidebar Collapsed State */
+        .sidebar.collapsed {
+            width: var(--sidebar-collapsed-width);
+        }
+
+        .sidebar.collapsed .logo-text,
+        .sidebar.collapsed .nav-item span,
+        .sidebar.collapsed .user-info,
+        .sidebar.collapsed .theme-label {
+            display: none;
+        }
+
+        .sidebar.collapsed .sidebar-header {
+            justify-content: center;
+            padding: 30px 0;
+        }
+
+        .sidebar.collapsed .logo-box {
+            margin: 0;
+        }
+
+        .sidebar.collapsed .nav-item {
+            justify-content: center;
+            padding: 14px 0;
+        }
+
+        .sidebar.collapsed .nav-item i {
+            margin-right: 0;
+            font-size: 1.2rem;
+        }
+
+        .sidebar.collapsed .user-profile {
+            justify-content: center;
+            padding: 10px 0;
+        }
+
+        .sidebar-collapse-btn {
+            position: absolute;
+            right: 15px;
+            top: 35px;
+            color: var(--text-dim);
+            cursor: pointer;
+            transition: var(--transition);
+            z-index: 10;
+        }
+
+        .sidebar.collapsed .sidebar-collapse-btn {
+            right: 50%;
+            transform: translateX(50%);
+            top: 80px;
+        }
+
+        .sidebar-collapse-btn:hover {
+            color: var(--primary-color);
+        }
+
+        /* Theme Toggle Styling */
+        .theme-toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .sidebar.collapsed .theme-toggle-container {
+            justify-content: center;
+            padding: 10px 0;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 40px;
+            height: 20px;
+            background: #333;
+            border-radius: 20px;
+            transition: var(--transition);
+        }
+
+        .toggle-switch::before {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: var(--transition);
+        }
+
+        [data-theme="light"] .toggle-switch {
+            background: var(--primary-color);
+        }
+
+        [data-theme="light"] .toggle-switch::before {
+            transform: translateX(20px);
+        }
+
+        .theme-label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-dim);
+        }
+
+        /* Tooltip */
+        .nav-item {
+            position: relative;
+        }
+
+        .sidebar.collapsed .nav-item::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            left: calc(100% + 15px);
+            background: #1e293b;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            z-index: 1000;
+        }
+
+        .sidebar.collapsed .nav-item:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .logout-btn {
+            margin-top: 15px;
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.05));
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .logout-btn:hover {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+            border-color: transparent;
+        }
+
+        .logout-btn i {
+            font-size: 1.1rem;
+        }
+
+        .sidebar.collapsed .logout-btn span {
+            display: none;
+        }
+
+        .sidebar.collapsed .logout-btn {
+            padding: 12px 0;
+            width: 45px;
+            margin: 15px auto 0;
+        }
+
+        /* Main Content Styling */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            min-height: 100vh;
+            padding: 50px;
+            max-width: calc(100vw - var(--sidebar-width));
+            transition: var(--transition);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Abstract Floating Shapes for Depth */
+        .floating-shape {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -2;
+            pointer-events: none;
+            opacity: 0.3;
+            animation: floatShape 20s infinite alternate ease-in-out;
+        }
+
+        .shape-1 {
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, var(--primary-color), transparent);
+            top: -10%; right: -5%;
+        }
+
+        .shape-2 {
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, var(--secondary-color), transparent);
+            bottom: -5%; left: 15%;
+            animation-delay: -5s;
+        }
+
+        @keyframes floatShape {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+            100% { transform: translate(100px, 50px) scale(1.1) rotate(15deg); }
+        }
+
+        .main-content.collapsed {
+            margin-left: var(--sidebar-collapsed-width);
+            max-width: calc(100vw - var(--sidebar-collapsed-width));
+        }
+
+        .header-section {
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .top-nav {
+            display: flex;
+            align-items: center;
+            perspective: 1000px;
+        }
+
+        .home-btn-premium {
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            padding: 12px 28px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(15px);
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            transform-style: preserve-3d;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .home-btn-premium i {
+            font-size: 1.1rem;
+            color: var(--primary-color);
+            transition: transform 0.3s ease;
+        }
+
+        .home-btn-premium::before {
+            content: "";
+            position: absolute;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(0, 210, 255, 0.2) 0%, transparent 70%);
+            opacity: 0;
+            transition: 0.5s;
+            pointer-events: none;
+        }
+
+        .home-btn-premium:hover {
+            border-color: var(--primary-color);
+            background: rgba(0, 210, 255, 0.05);
+            box-shadow: 0 10px 25px rgba(0, 210, 255, 0.2);
+            transform: translateY(-5px) scale(1.05);
+        }
+
+        .home-btn-premium:hover::before {
+            opacity: 1;
+        }
+
+        .home-btn-premium:hover i {
+            transform: scale(1.2) rotate(-10deg);
+        }
+
+        .btn-shine {
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            to { left: 100%; }
+        }
+
+        .welcome-text h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #fff 0%, var(--primary-color) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+
+        .welcome-text p {
+            color: var(--text-dim);
+        }
+
+        /* Content Sections */
+        .dashboard-section {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .dashboard-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 28px;
+            border: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            border-color: rgba(0, 210, 255, 0.4);
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.35);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .stat-label {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Common Table Styling */
+        .card {
+            background: var(--card-bg);
+            border-radius: 28px;
+            border: 1px solid var(--glass-border);
+            padding: 35px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 15px;
+            color: var(--text-dim);
+            font-weight: 500;
+            border-bottom: 1px solid var(--glass-border);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--glass-border);
+            font-size: 0.95rem;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-success { background: rgba(34, 197, 94, 0.1); color: #22c55e; }
+        .badge-warning { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+        .badge-danger { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+        .badge-info { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+
+        /* Form Styling */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            width: 100%;
+            background: #0f0f12;
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: #fff;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: #1a1a20;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 210, 255, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 210, 255, 0.3);
+        }
+
+        /* Notifications */
+        .notification-item {
+            display: flex;
+            gap: 15px;
+            padding: 15px;
+            border-bottom: 1px solid var(--glass-border);
+            transition: var(--transition);
+        }
+
+        .notification-item:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .notif-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 210, 255, 0.1);
+            color: var(--primary-color);
+        }
+
+        .notif-content p {
+            font-size: 0.95rem;
+        }
+
+        .notif-time {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-top: 4px;
+        }
+
+        /* Mobile Toggle */
+        .sidebar-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1001;
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            padding: 10px;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+                max-width: 100vw;
+            }
+            .sidebar-toggle {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="sidebar-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <div class="floating-shape shape-1"></div>
+    <div class="floating-shape shape-2"></div>
+
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-box">
+                <i class="fas fa-file-contract"></i>
+            </div>
+            <span class="logo-text">SmartTender</span>
+            <div class="sidebar-collapse-btn" onclick="toggleSidebarCollapse()">
+                <i class="fas fa-ellipsis-v"></i>
+            </div>
+        </div>
+
+        <div class="sidebar-nav">
+            {% if profile.role == 'user' or profile.role == 'organization' %}
+            <a href="javascript:void(0)" class="nav-item active" onclick="showSection('dashboard', this)" data-tooltip="Dashboard">
+                <i class="fas fa-chart-bar"></i> <span>Dashboard</span>
+            </a>
+            <a href="javascript:void(0)" class="nav-item" onclick="showSection('tenders', this)" data-tooltip="My Tenders">
+                <i class="fas fa-folder-open"></i> <span>My Tenders</span>
+            </a>
+            <a href="javascript:void(0)" class="nav-item" onclick="showSection('create', this)" data-tooltip="Create">
+                <i class="fas fa-plus"></i> <span>Create Tender</span>
+            </a>
+            <a href="javascript:void(0)" class="nav-item" onclick="showSection('bids', this)" data-tooltip="Bids">
+                <i class="fas fa-receipt"></i> <span>Bids Received</span>
+            </a>
+            {% if profile.role == 'organization' %}
+            <a href="javascript:void(0)" class="nav-item" onclick="showSection('projects-tracker', this)" data-tooltip="Projects Tracker">
+                <i class="fas fa-tasks"></i> <span>Projects Tracker</span>
+            </a>
+            {% endif %}
+            <a href="javascript:void(0)" class="nav-item" onclick="showSection('profile-section', this)" data-tooltip="Profile">
+                <i class="fas fa-user-cog"></i> <span>Profile</span>
+            </a>
+            {% elif profile.role == 'contractor' %}
+            <a href="javascript:void(0)" class="nav-item active" onclick="showSection('dashboard', this)" data-tooltip="Dashboard">
+                <i class="fas fa-chart-bar"></i> <span>Dashboard</span>
+            </a>
+            <a href="/tenders" class="nav-item" data-tooltip="Browse">
+                <i class="fas fa-search"></i> <span>Browse Tenders</span>
+            </a>
+            <a href="{% url 'my_bids' %}" class="nav-item" data-tooltip="My Bids">
+                <i class="fas fa-file-invoice-dollar"></i> <span>My Bids</span>
+            </a>
+            <a href="{% url 'won_projects' %}" class="nav-item" data-tooltip="Won Projects">
+                <i class="fas fa-trophy"></i> <span>Won Projects</span>
+            </a>
+            {% endif %}
+            
+            <a href="javascript:void(0)" class="nav-item" onclick="showSection('chat', this)" data-tooltip="Chat" id="nav-chat">
+                <i class="fas fa-comment-alt"></i> <span>Chat</span>
+                <span class="notif-badge" id="chat-badge" style="display: none;">0</span>
+            </a>
+            <a href="javascript:void(0)" class="nav-item" onclick="showSection('payments', this)" data-tooltip="Payments" id="nav-payments">
+                <i class="fas fa-credit-card"></i> <span>Payments</span>
+            </a>
+            <a href="javascript:void(0)" class="nav-item" onclick="showSection('notifications', this)" data-tooltip="Notifications" id="nav-notifications">
+                <i class="fas fa-bell"></i> <span>Notifications</span>
+            </a>
+            {% if profile.role == 'organization' %}
+            <a href="javascript:void(0)" class="nav-item" onclick="showSection('reviews', this)" data-tooltip="Review & Rating" id="nav-reviews">
+                <i class="fas fa-star-half-alt"></i> <span>Review & Rating</span>
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="theme-toggle-container" onclick="toggleTheme()">
+                <div class="toggle-switch"></div>
+                <span class="theme-label">Light Mode</span>
+            </div>
+            
+            <div class="user-profile" onclick="const profileBtn = document.querySelector('[data-tooltip=Profile]'); if(profileBtn) profileBtn.click();" style="cursor: pointer;" title="View Profile">
+                <div class="user-avatar">
+                    {{ user.username|slice:":1"|upper }}
+                </div>
+                <div class="user-info">
+                    <div class="user-name">{{ profile.full_name|default:user.username }}</div>
+                    <div class="user-role">{{ profile.role|capfirst }}</div>
+                </div>
+            </div>
+            <a href="{% url 'logout' %}" class="logout-btn" style="text-decoration: none;">
+                <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="header-section">
+            <div class="welcome-text">
+                <h1>{% block header_title %}Welcome back, {{ profile.full_name|default:user.username }}!{% endblock %}</h1>
+                <p>{% block header_subtitle %}Here's what's happening with your tenders today.{% endblock %}</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <nav class="top-nav">
+                    <a href="/" class="home-btn-premium" id="homeBtn">
+                        <i class="fas fa-home"></i>
+                        <span>Home</span>
+                        <div class="btn-shine"></div>
+                    </a>
+                </nav>
+                <div class="header-actions">
+                    {% block header_actions %}{% endblock %}
+                </div>
+            </div>
+        </div>
+
+        {% if messages %}
+        <div style="margin-bottom: 30px; transition: opacity 0.5s ease;" id="django-messages-container">
+            {% for message in messages %}
+            <div class="badge {% if message.tags == 'success' %}badge-success{% elif message.tags == 'error' %}badge-danger{% else %}badge-info{% endif %}" 
+                 style="padding: 15px; width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-radius: 12px; font-size: 0.95rem; text-align: left;">
+                <span style="display: flex; align-items: center; gap: 10px;">
+                    <i class="fas {% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'error' %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %}"></i>
+                    {{ message }}
+                </span>
+                <i class="fas fa-times message-close-btn" style="cursor: pointer; opacity: 0.7; margin-left: 10px;" onclick="this.parentElement.style.opacity='0'; setTimeout(() => this.parentElement.remove(), 400);"></i>
+            </div>
+            {% endfor %}
+        </div>
+        <script>
+            setTimeout(() => {
+                const container = document.getElementById('django-messages-container');
+                if (container) {
+                    container.style.opacity = '0';
+                    setTimeout(() => container.remove(), 500);
+                }
+            }, 4000);
+        </script>
+        {% endif %}
+
+        {% block main_content %}{% endblock %}
+    </div>
+
+    <script>
+        function showSection(sectionId, element) {
+            // Hide all sections
+            document.querySelectorAll('.dashboard-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Show target section
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.classList.add('active');
+            }
+
+            // Update nav items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            element.classList.add('active');
+
+            // Close sidebar on mobile
+            if (window.innerWidth <= 1024) {
+                document.getElementById('sidebar').classList.remove('open');
+            }
+            
+            // Store active section in local storage
+            localStorage.setItem('activeDashboardSection', sectionId);
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        function toggleSidebarCollapse() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.querySelector('.main-content');
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('collapsed');
+            
+            const isCollapsed = sidebar.classList.contains('collapsed');
+            localStorage.setItem('sidebarCollapsed', isCollapsed);
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('dashboardTheme', newTheme);
+            
+            // Update toggle label if needed (optional)
+            const themeLabel = document.querySelector('.theme-label');
+            themeLabel.textContent = newTheme === 'light' ? 'Dark Mode' : 'Light Mode';
+        }
+
+        // Initialize state from localStorage
+        window.addEventListener('load', () => {
+            // Theme
+            const savedTheme = localStorage.getItem('dashboardTheme') || 'dark';
+            document.body.setAttribute('data-theme', savedTheme);
+            const themeLabel = document.querySelector('.theme-label');
+            if (themeLabel) themeLabel.textContent = savedTheme === 'light' ? 'Dark Mode' : 'Light Mode';
+
+            // Sidebar Collapse
+            const isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+            if (isCollapsed && window.innerWidth > 1024) {
+                document.getElementById('sidebar').classList.add('collapsed');
+                document.querySelector('.main-content').classList.add('collapsed');
+            }
+
+            // Staggered Entry Animation
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach((item, index) => {
+                setTimeout(() => {
+                    item.classList.add('animate-in');
+                }, index * 100);
+            });
+
+            // Active Section
+            const requestedSection = new URLSearchParams(window.location.search).get('section');
+            const activeSection = requestedSection || localStorage.getItem('activeDashboardSection') || 'dashboard';
+            const navItem = document.querySelector(`.nav-item[onclick*="${activeSection}"]`);
+            if (navItem) {
+                showSection(activeSection, navItem);
+            }
+
+            // Real-Time Message Simulation
+            setTimeout(simulateNewMessage, 5000); // First message after 5 seconds
+        });
+
+        let unreadCount = 0;
+        function simulateNewMessage() {
+            // Don't simulate if user is already in Chat section
+            const activeSection = localStorage.getItem('activeDashboardSection');
+            if (activeSection === 'chat') {
+                setTimeout(simulateNewMessage, 15000);
+                return;
+            }
+
+            unreadCount++;
+            const badge = document.getElementById('chat-badge');
+            if (badge) {
+                badge.textContent = unreadCount;
+                badge.style.display = 'flex';
+                badge.classList.add('pulse-animation');
+                
+                // Optional: Update tooltip for visual feedback
+                const chatNav = document.getElementById('nav-chat');
+                if (chatNav) {
+                    chatNav.setAttribute('data-tooltip', `Chat (${unreadCount} new)`);
+                }
+            }
+            
+            // Schedule next simulation (random interval between 15-30 seconds)
+            setTimeout(simulateNewMessage, Math.random() * 15000 + 15000);
+        }
+
+        // Override showSection to reset badge
+        const originalShowSection = showSection;
+        window.showSection = function(sectionId, element) {
+            originalShowSection(sectionId, element);
+            
+            if (sectionId === 'chat') {
+                unreadCount = 0;
+                const badge = document.getElementById('chat-badge');
+                if (badge) {
+                    badge.style.display = 'none';
+                    badge.classList.remove('pulse-animation');
+                }
+                const chatNav = document.getElementById('nav-chat');
+                if (chatNav) {
+                    chatNav.setAttribute('data-tooltip', 'Chat');
+                }
+            }
+        }
+    </script>
+    <script>
+        // Home Button Mouse Move Effect
+        const homeBtn = document.getElementById('homeBtn');
+        if(homeBtn) {
+            homeBtn.addEventListener('mousemove', (e) => {
+                const rect = homeBtn.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = (centerY - y) / 5;
+                const rotateY = (x - centerX) / 5;
+                
+                homeBtn.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.05)`;
+                
+                // Update glow position
+                homeBtn.style.setProperty('--x', `${x}px`);
+                homeBtn.style.setProperty('--y', `${y}px`);
+            });
+
+            homeBtn.addEventListener('mouseleave', () => {
+                homeBtn.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)`;
+            });
+        }
+    </script>
+</body>
+</html>

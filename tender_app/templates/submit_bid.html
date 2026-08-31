@@ -1,0 +1,1315 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    .submit-bid-page {
+        --text-soft: rgba(226, 232, 240, 0.78);
+        --panel: linear-gradient(155deg, rgba(15, 23, 42, 0.88), rgba(8, 16, 31, 0.76));
+        --panel-flat: rgba(15, 23, 42, 0.62);
+        --line: rgba(148, 163, 184, 0.22);
+        --premium-shadow: 0 34px 90px rgba(2, 6, 23, 0.48), 0 0 70px rgba(0, 210, 255, 0.12);
+        position: relative;
+        min-height: 80vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 54px 18px 80px;
+        isolation: isolate;
+    }
+
+    .submit-bid-page::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background:
+            radial-gradient(circle at 68% 16%, rgba(0, 210, 255, 0.18) 0%, transparent 34%),
+            radial-gradient(circle at 24% 72%, rgba(58, 123, 213, 0.18) 0%, transparent 36%),
+            linear-gradient(135deg, rgba(15, 23, 42, 0.06), rgba(0, 210, 255, 0.04));
+        pointer-events: none;
+        z-index: -1;
+    }
+
+    .submit-bid-page::after {
+        content: "";
+        position: absolute;
+        inset: 18px auto auto 50%;
+        width: min(880px, 86vw);
+        height: 1px;
+        transform: translateX(-50%);
+        background: linear-gradient(90deg, transparent, rgba(0, 210, 255, 0.55), transparent);
+        opacity: 0.65;
+        z-index: -1;
+    }
+
+    .form-container {
+        width: 100%;
+        max-width: 880px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 30px;
+        padding: clamp(26px, 4vw, 54px);
+        backdrop-filter: blur(28px) saturate(180%);
+        -webkit-backdrop-filter: blur(28px) saturate(180%);
+        animation: slideUp 0.8s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+        box-shadow: var(--premium-shadow);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .form-container::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: linear-gradient(135deg, rgba(255,255,255,0.34), rgba(0,210,255,0.22), rgba(58,123,213,0.08));
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        pointer-events: none;
+    }
+
+    .form-container > * {
+        position: relative;
+        z-index: 1;
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(34px) scale(0.985);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes softReveal {
+        from {
+            opacity: 0;
+            transform: translateY(18px);
+            filter: blur(8px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+            filter: blur(0);
+        }
+    }
+
+    @keyframes titleSheen {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+    }
+
+    .kicker {
+        color: var(--primary);
+        font-size: 0.8rem;
+        font-weight: 800;
+        letter-spacing: 3.5px;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+        display: block;
+        text-align: center;
+        animation: softReveal 0.7s ease both 0.08s;
+    }
+
+    h1 {
+        font-size: clamp(2.15rem, 4vw, 3.8rem);
+        font-weight: 800;
+        text-align: center;
+        margin-bottom: 26px;
+        color: #fff;
+        line-height: 1.04;
+        letter-spacing: 0;
+        animation: softReveal 0.8s ease both 0.16s;
+    }
+
+    .tender-title-highlight {
+        background: linear-gradient(105deg, #e0f7ff, var(--primary), #7dd3fc, var(--secondary));
+        background-size: 220% 220%;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: titleSheen 5.5s ease-in-out infinite;
+    }
+
+    .summary-box {
+        background: rgba(255, 255, 255, 0.055);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 22px;
+        margin-bottom: 35px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        text-align: center;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+        animation: softReveal 0.75s ease both 0.24s;
+    }
+
+    .summary-item {
+        padding: 3px 18px;
+    }
+
+    .summary-item label {
+        display: block;
+        color: var(--text-soft);
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        margin-bottom: 5px;
+    }
+
+    .summary-item span {
+        font-size: 1.12rem;
+        font-weight: 700;
+        color: #fff;
+    }
+
+    .form-group {
+        margin-bottom: 26px;
+        animation: softReveal 0.75s ease both;
+    }
+
+    .form-group label {
+        display: block;
+        color: var(--text-soft);
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    input[type="number"],
+    textarea,
+    input[type="file"] {
+        width: 100%;
+        background: rgba(2, 6, 23, 0.34) !important;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 16px;
+        color: #fff;
+        font-family: inherit;
+        font-size: 1rem;
+        outline: none;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    input:focus,
+    textarea:focus {
+        border-color: rgba(0, 210, 255, 0.72);
+        background: rgba(15, 23, 42, 0.62) !important;
+        box-shadow: 0 0 0 4px rgba(0, 210, 255, 0.09), 0 16px 42px rgba(0, 0, 0, 0.2);
+    }
+
+    textarea {
+        min-height: 190px;
+        resize: vertical;
+        line-height: 1.6;
+    }
+
+    .profile-card,
+    .ai-advisor-card,
+    .form-group > div[style*="background: rgba(255,255,255,0.02)"] {
+        background: rgba(15, 23, 42, 0.52) !important;
+        border-color: var(--line) !important;
+        box-shadow: 0 18px 44px rgba(2, 6, 23, 0.26), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+
+    .profile-card {
+        animation: softReveal 0.75s ease both 0.32s !important;
+    }
+
+    .ai-advisor-card {
+        animation: softReveal 0.75s ease both 0.4s !important;
+    }
+
+    .advisor-stat-card {
+        min-height: 94px;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+
+    .btn-submit {
+        width: 100%;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        color: #06111f;
+        border: none;
+        padding: 18px;
+        border-radius: 16px;
+        font-weight: 800;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+        margin-top: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        box-shadow: 0 16px 34px rgba(0, 210, 255, 0.24);
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 24px 50px rgba(0, 210, 255, 0.34);
+        filter: brightness(1.1);
+    }
+
+    .btn-submit:active {
+        transform: translateY(-2px);
+    }
+
+    .back-link {
+        margin-top: 30px;
+        color: var(--text-soft);
+        text-decoration: none;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: color 0.3s;
+        animation: softReveal 0.75s ease both 0.5s;
+    }
+
+    .back-link:hover {
+        color: #fff;
+    }
+
+    /* Light Mode */
+    body.light-mode .submit-bid-page {
+        --text-soft: rgba(30, 41, 59, 0.7);
+        --panel: linear-gradient(155deg, rgba(255, 255, 255, 0.92), rgba(239, 248, 255, 0.84));
+        --panel-flat: rgba(255, 255, 255, 0.82);
+        --line: rgba(15, 23, 42, 0.12);
+        --premium-shadow: 0 34px 90px rgba(15, 23, 42, 0.16), 0 0 70px rgba(0, 210, 255, 0.12);
+    }
+
+    body.light-mode h1 {
+        color: #1e293b;
+    }
+
+    body.light-mode input,
+    body.light-mode textarea,
+    body.light-mode input[type="file"] {
+        background: rgba(248, 250, 252, 0.9) !important;
+        color: #0f172a;
+        border-color: rgba(0, 0, 0, 0.1);
+    }
+
+    body.light-mode .summary-item span {
+        color: #1e293b;
+    }
+
+    @keyframes aiSpin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    .info-tooltip-container:hover .info-tooltip-text {
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+
+    .advisor-stat-card {
+        transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+
+    .advisor-stat-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--primary) !important;
+    }
+
+    body.light-mode .profile-card,
+    body.light-mode .ai-advisor-card,
+    body.light-mode .form-group > div[style*="background: rgba(255,255,255,0.02)"] {
+        background: rgba(255, 255, 255, 0.78) !important;
+        box-shadow: 0 18px 44px rgba(15, 23, 42, 0.11), inset 0 1px 0 rgba(255,255,255,0.8);
+    }
+
+    body.light-mode .profile-card h4,
+    body.light-mode .ai-advisor-card h3 {
+        color: #0f172a !important;
+    }
+
+    @media (max-width: 760px) {
+        .submit-bid-page {
+            padding: 34px 12px 58px;
+        }
+
+        .form-container {
+            border-radius: 24px;
+        }
+
+        .summary-box {
+            grid-template-columns: 1fr;
+        }
+
+        .summary-item {
+            border: 0 !important;
+            padding: 8px 0 !important;
+        }
+    }
+
+    /* Premium Preview Modal Styling */
+    .preview-modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(2, 6, 23, 0.75);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        padding: 20px;
+    }
+
+    .preview-modal-content {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        width: 100%;
+        max-width: 680px;
+        border-radius: 28px;
+        padding: clamp(24px, 5vw, 42px);
+        box-shadow: var(--premium-shadow);
+        transform: translateY(-20px) scale(0.96);
+        transition: all 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+        max-height: 85vh;
+        overflow-y: auto;
+        position: relative;
+        color: #fff;
+    }
+
+    .preview-modal-content::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(0,210,255,0.15), transparent);
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        pointer-events: none;
+    }
+
+    body.light-mode .preview-modal-content {
+        color: #0f172a;
+    }
+
+    .preview-modal-header {
+        margin-top: 0;
+        margin-bottom: 24px;
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: #fff;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    body.light-mode .preview-modal-header {
+        color: #0f172a;
+    }
+
+    .preview-section {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 18px;
+        margin-bottom: 18px;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+    }
+
+    body.light-mode .preview-section {
+        background: rgba(15, 23, 42, 0.02);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+    }
+
+    .preview-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 16px;
+        margin-bottom: 18px;
+    }
+
+    .preview-grid-item {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 16px;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+    }
+
+    body.light-mode .preview-grid-item {
+        background: rgba(15, 23, 42, 0.02);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+    }
+
+    .preview-label {
+        color: var(--text-soft);
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        display: block;
+        margin-bottom: 6px;
+    }
+
+    .preview-val {
+        font-weight: 800;
+        color: #fff;
+        font-size: 1.12rem;
+    }
+
+    body.light-mode .preview-val {
+        color: #0f172a;
+    }
+
+    .preview-val.highlight-green {
+        color: #4ade80;
+    }
+
+    body.light-mode .preview-val.highlight-green {
+        color: #16a34a;
+    }
+
+    .preview-val.highlight-blue {
+        color: var(--primary);
+    }
+
+    body.light-mode .preview-val.highlight-blue {
+        color: #0284c7;
+    }
+
+    .preview-doc-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        color: #fff;
+        min-height: 20px;
+    }
+
+    body.light-mode .preview-doc-container {
+        color: #0f172a;
+    }
+
+    .preview-proposal-box {
+        white-space: pre-wrap;
+        background: rgba(2, 6, 23, 0.35);
+        border: 1px solid var(--line);
+        padding: 20px;
+        border-radius: 16px;
+        font-size: 0.92rem;
+        max-height: 240px;
+        overflow-y: auto;
+        color: rgba(255, 255, 255, 0.9);
+        line-height: 1.65;
+        box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    body.light-mode .preview-proposal-box {
+        background: rgba(255, 255, 255, 0.75);
+        color: #1e293b;
+        box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .preview-modal-footer {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+        border-top: 1px solid var(--line);
+        padding-top: 20px;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+    }
+
+    .preview-modal-footer .btn-edit {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--line);
+        color: #fff;
+        padding: 14px 28px;
+        border-radius: 14px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    body.light-mode .preview-modal-footer .btn-edit {
+        background: rgba(15, 23, 42, 0.05);
+        color: #0f172a;
+    }
+
+    .preview-modal-footer .btn-edit:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateY(-1px);
+    }
+
+    body.light-mode .preview-modal-footer .btn-edit:hover {
+        background: rgba(15, 23, 42, 0.1);
+        transform: translateY(-1px);
+    }
+
+    .preview-modal-footer .btn-confirm {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        color: #06111f;
+        border: none;
+        padding: 14px 32px;
+        border-radius: 14px;
+        font-weight: 800;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 20px rgba(0, 210, 255, 0.15);
+    }
+
+    .preview-modal-footer .btn-confirm:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 30px rgba(0, 210, 255, 0.25);
+        filter: brightness(1.1);
+    }
+
+    .preview-doc-item {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 6px 14px;
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #fff;
+    }
+
+    body.light-mode .preview-doc-item {
+        background: rgba(15, 23, 42, 0.04);
+        color: #0f172a;
+    }
+</style>
+
+<div class="submit-bid-page">
+    <div class="form-container">
+        <span class="kicker">Bid Submission</span>
+        <h1>Secure Proposal for <br><span class="tender-title-highlight">{{ tender.title }}</span></h1>
+
+        <div class="summary-box">
+            <div class="summary-item">
+                <label>Client Budget</label>
+                <span>&#8377;{{ tender.budget }}</span>
+            </div>
+            <div class="summary-item"
+                style="border-left: 1px solid var(--line); border-right: 1px solid var(--line); padding: 0 30px;">
+                <label>Deadline</label>
+                <span>{{ tender.deadline }}</span>
+            </div>
+            <div class="summary-item">
+                <label>Tender Status</label>
+                <span>{{ tender.status }}</span>
+            </div>
+        </div>
+
+        <!-- Contractor Profile Card -->
+        <div class="profile-card fade-in"
+            style="background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); border-radius: 24px; padding: 25px; margin-bottom: 25px; animation: slideUp 0.8s ease-out forwards; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; transition: transform 0.3s ease, border-color 0.3s ease;">
+            <div
+                style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; color: #06111f; font-weight: 800; box-shadow: 0 0 20px rgba(0, 210, 255, 0.3);">
+                {{ profile.user.username|slice:":1"|upper }}
+            </div>
+            <div style="flex: 1; min-width: 200px;">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 5px; flex-wrap: wrap;">
+                    <h4 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: #fff;">{{ contractor_display_name }}</h4>
+                    {% if is_verified %}
+                    <span
+                        style="background: rgba(0, 210, 255, 0.1); color: var(--primary); padding: 2px 10px; border-radius: 50px; font-size: 0.75rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; border: 1px solid rgba(0, 210, 255, 0.25);">
+                        <i class="fas fa-check-circle"></i> Verified Contractor
+                    </span>
+                    {% endif %}
+                </div>
+                <p style="margin: 0 0 12px; font-size: 0.85rem; color: var(--text-soft); font-weight: 500;">
+                    Experience: {{ profile.experience|default:"5" }} Years | Skills: {{ profile.skills|default:"General Contracting" }}
+                </p>
+                <div style="display: flex; gap: 25px; flex-wrap: wrap;">
+                    <div>
+                        <span
+                            style="display: block; font-size: 0.7rem; color: var(--text-soft); text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 2px;">Projects
+                            Completed</span>
+                        <span style="font-size: 1.05rem; font-weight: 700; color: #fff;">{{ completed_projects }}</span>
+                    </div>
+                    <div style="border-left: 1px solid var(--line); padding-left: 20px;">
+                        <span
+                            style="display: block; font-size: 0.7rem; color: var(--text-soft); text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 2px;">Contractor
+                            Rating</span>
+                        <span style="font-size: 1.05rem; font-weight: 700; color: #fbbf24;"><i class="fas fa-star"
+                                style="margin-right: 2px;"></i>{{ profile.rating|default:"5.0" }}</span>
+                    </div>
+                    <div style="border-left: 1px solid var(--line); padding-left: 20px;">
+                        <span
+                            style="display: block; font-size: 0.7rem; color: var(--text-soft); text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 2px;">Success
+                            Rate</span>
+                        <span style="font-size: 1.05rem; font-weight: 700; color: #4ade80;">{{ success_rate }}%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <style>
+            .profile-card:hover {
+                transform: translateY(-2px);
+                border-color: var(--primary) !important;
+            }
+        </style>
+
+        <!-- AI Bid Advisor disabled -->
+        <div class="ai-advisor-card fade-in"
+            style="display: none; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); border-radius: 24px; padding: 25px; margin-bottom: 30px; animation: slideUp 0.8s ease-out forwards; position: relative;">
+            <div
+                style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                <h3
+                    style="margin: 0; font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; gap: 8px; color: #fff;">
+                    <i class="fas fa-wand-magic-sparkles"></i> AI Bid Advisor
+                    <span class="info-tooltip-container"
+                        style="position: relative; cursor: pointer; display: inline-flex; align-items: center;">
+                        <i class="fas fa-info-circle" style="color: var(--primary); font-size: 0.95rem;"></i>
+                        <span class="info-tooltip-text"
+                            style="visibility: hidden; width: 250px; background-color: #1a202c; color: #fff; text-align: left; border-radius: 8px; padding: 12px; position: absolute; z-index: 10; bottom: 125%; left: 50%; transform: translateX(-50%); opacity: 0; transition: opacity 0.3s; font-size: 0.8rem; line-height: 1.4; border: 1px solid var(--line); box-shadow: 0 10px 25px rgba(0,0,0,0.5); font-weight: normal; text-transform: none;">
+                            AI Bid Advisor uses a rule-based recommendation engine that analyzes the tender budget and
+                            contractor bid amount to provide competitive bidding suggestions and estimated winning
+                            probability.
+                        </span>
+                    </span>
+                </h3>
+                <button type="button" id="btn-use-suggested"
+                    style="background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: #06111f; border: none; padding: 8px 16px; border-radius: 12px; font-weight: 800; font-size: 0.8rem; cursor: pointer; transition: all 0.3s ease;">
+                    Use Suggested Price
+                </button>
+            </div>
+
+            <!-- Dynamic Stats Grid -->
+            <div
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 15px; margin-bottom: 25px;">
+                <div id="card-budget" class="advisor-stat-card"
+                    style="background: rgba(0,0,0,0.2); padding: 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.03); cursor: pointer;">
+                    <div
+                        style="font-size: 0.75rem; color: var(--text-soft); font-weight: 600; text-transform: uppercase; margin-bottom: 4px;">
+                        Tender Budget</div>
+                    <div style="font-size: 1.1rem; font-weight: 700; color: #fff;">&#8377;<span id="advisor-budget">{{ tender.budget }}</span></div>
+                </div>
+                <div id="card-suggested" class="advisor-stat-card"
+                    style="background: rgba(168, 85, 247, 0.1); padding: 12px; border-radius: 14px; border: 1px solid rgba(168, 85, 247, 0.2); cursor: pointer;">
+                    <div
+                        style="font-size: 0.75rem; color: #c084fc; font-weight: 600; text-transform: uppercase; margin-bottom: 4px;">
+                        Suggested Price (92%)</div>
+                    <div style="font-size: 1.1rem; font-weight: 700; color: #d8b4fe;">&#8377;<span
+                            id="advisor-suggested">-</span></div>
+                </div>
+                <div id="card-market" class="advisor-stat-card"
+                    style="background: rgba(0,0,0,0.2); padding: 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.03); cursor: pointer;">
+                    <div
+                        style="font-size: 0.75rem; color: var(--text-soft); font-weight: 600; text-transform: uppercase; margin-bottom: 4px;">
+                        Market Average (94%)</div>
+                    <div style="font-size: 1.1rem; font-weight: 700; color: #fff;">&#8377;<span id="advisor-market">-</span>
+                    </div>
+                </div>
+                <div class="advisor-stat-card"
+                    style="background: rgba(34, 197, 94, 0.1); padding: 12px; border-radius: 14px; border: 1px solid rgba(34, 197, 94, 0.2);">
+                    <div
+                        style="font-size: 0.75rem; color: #4ade80; font-weight: 600; text-transform: uppercase; margin-bottom: 4px;">
+                        Client Savings</div>
+                    <div style="font-size: 1.1rem; font-weight: 700; color: #86efac;">&#8377;<span
+                            id="advisor-savings">-</span></div>
+                </div>
+            </div>
+
+            <!-- Interactive Real-time Analysis Section -->
+            <div style="border-top: 1px solid var(--line); padding-top: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <span style="font-size: 0.85rem; color: var(--text-soft); font-weight: 600;">Estimated Winning
+                        Chance:</span>
+                    <span id="advisor-chance-val"
+                        style="font-size: 1rem; font-weight: 800; color: var(--primary);">65%</span>
+                </div>
+
+                <!-- Dynamic Progress Bar -->
+                <div
+                    style="width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; margin-bottom: 20px;">
+                    <div id="advisor-progress-bar"
+                        style="width: 65%; height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); border-radius: 10px; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);">
+                    </div>
+                </div>
+
+                <div id="advisor-feedback-box"
+                    style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--line); border-radius: 16px; padding: 15px; display: flex; flex-direction: column; gap: 6px; transition: all 0.3s ease;">
+                    <div
+                        style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                        <span id="advisor-status-badge"
+                            style="font-size: 0.85rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; padding: 4px 10px; border-radius: 8px; background: rgba(245, 158, 11, 0.15); color: #f59e0b;">
+                            Ready
+                        </span>
+                        <span id="advisor-stars" style="font-size: 0.85rem; color: #fbbf24;">★★★★ <span
+                                id="advisor-stars-label"
+                                style="color: var(--text-soft); font-size: 0.8rem; font-weight: normal; margin-left: 4px;">Good</span></span>
+                    </div>
+                    <p id="advisor-feedback-text"
+                        style="font-size: 0.85rem; color: var(--text-soft); margin: 0; line-height: 1.4;">
+                        Please enter a bid amount to begin real-time competitive analysis.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="amount">Your Bid Amount (&#8377;)</label>
+                <input type="number" name="amount" id="amount" required placeholder="Enter your best quote...">
+            </div>
+
+            <div class="form-group">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
+                    <label for="proposal" style="margin-bottom: 0;">Detailed Proposal / Work Plan</label>
+                    <button type="button" id="btn-generate-ai" class="btn"
+                        style="background: rgba(168, 85, 247, 0.15); border: 1px solid #a855f7; color: #c084fc; padding: 6px 14px; border-radius: 50px; font-weight: 700; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.3s ease;">
+                        <span id="ai-btn-text">Generate Proposal with AI</span>
+                        <span id="ai-spinner"
+                            style="display: none; width: 12px; height: 12px; border: 2px solid #c084fc; border-top-color: transparent; border-radius: 50%; animation: aiSpin 0.8s linear infinite;"></span>
+                    </button>
+                </div>
+                <textarea name="proposal" id="proposal" required
+                    placeholder="Describe your methodology, previous experience with similar projects, and expected timeline..."></textarea>
+            </div>
+
+            <!-- Estimated Completion Time -->
+            <div class="form-group" style="margin-top: 25px; animation: slideUp 0.8s ease-out forwards;">
+                <label for="completion_time" style="display: flex; align-items: center; gap: 8px;"><i class="fas fa-stopwatch"></i> Estimated
+                    Completion Time</label>
+                <input type="number" name="completion_time" id="completion_time" placeholder="Example: 30" min="1"
+                    style="width: 100%;">
+                <small style="color: var(--text-soft); font-size: 0.8rem; margin-top: 6px; display: block;">Specify the
+                    estimated number of days to complete this project (optional).</small>
+            </div>
+
+            <!-- Supporting Documents Upload -->
+            <div class="form-group" style="margin-top: 25px; animation: slideUp 0.8s ease-out forwards;">
+                <label for="supporting_doc" style="display: flex; align-items: center; gap: 8px;"><i class="fas fa-paperclip"></i> Supporting
+                    Documents (Optional)</label>
+                <input type="file" name="supporting_doc" id="supporting_doc" accept=".pdf,.docx,.jpg,.jpeg,.png"
+                    multiple
+                    style="width: 100%; padding: 12px; background: rgba(0,0,0,0.2); border: 1px solid var(--line); border-radius: 16px; color: #fff;">
+
+                <!-- Visual File Preview Grid -->
+                <div id="file-preview-grid"
+                    style="display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; margin-top: 15px; margin-bottom: 5px;">
+                </div>
+
+                <p style="color: var(--text-soft); font-size: 0.82rem; line-height: 1.4; margin: 10px 0 15px;">
+                    Uploading supporting documents is optional. Providing supporting documents can help clients verify
+                    your experience and qualifications, improve trust, and may increase your chances of winning the
+                    tender.
+                </p>
+
+                <!-- Supporting document guidance -->
+                <div
+                    style="background: rgba(255,255,255,0.02); border: 1px solid var(--line); border-radius: 16px; padding: 15px;">
+                    <span
+                        style="font-size: 0.8rem; font-weight: 700; color: #fff; display: block; margin-bottom: 8px;">Supporting
+                        documents</span>
+                    <div style="font-size: 0.78rem; line-height: 1.4; color: var(--text-soft);">
+                        Upload any relevant file you want the organization to review with this bid.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions Row: Preview & Submit -->
+            <div style="display: flex; gap: 15px; margin-top: 30px; flex-wrap: wrap;">
+                <button type="button" id="btn-preview-bid" class="btn"
+                    style="flex: 1; min-width: 180px; background: rgba(255,255,255,0.08); border: 1px solid var(--line); color: #fff; padding: 18px; border-radius: 18px; font-weight: 800; font-size: 1.1rem; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                    <i class="fas fa-eye"></i> Preview Bid
+                </button>
+                <button type="submit" class="btn-submit" style="flex: 1; min-width: 180px; margin-top: 0;">
+                    <i class="fas fa-paper-plane"></i> Submit Official Proposal
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <a href="{% url 'contractor_tender_detail' tender.id %}" class="back-link">
+        <i class="fas fa-arrow-left"></i> Back to Tender Details
+    </a>
+</div>
+
+<!-- Preview Modal Popup -->
+<div id="preview-modal" class="preview-modal">
+    <div class="preview-modal-content">
+        <h2 class="preview-modal-header">
+            <i class="fas fa-magnifying-glass-chart" style="color: var(--primary);"></i> Preview Your Bid Proposal
+        </h2>
+
+        <div style="display: flex; flex-direction: column; gap: 18px;">
+            <div class="preview-section">
+                <strong class="preview-label">Tender Name</strong>
+                <span class="preview-val">{{ tender.title }}</span>
+            </div>
+            
+            <div class="preview-grid">
+                <div class="preview-grid-item">
+                    <strong class="preview-label">Proposed Bid Amount</strong>
+                    <span class="preview-val highlight-green">&#8377;<span id="preview-amount">-</span></span>
+                </div>
+                <div class="preview-grid-item">
+                    <strong class="preview-label">Estimated Completion</strong>
+                    <span id="preview-completion" class="preview-val">Not specified</span>
+                </div>
+                <div class="preview-grid-item" style="display: none;">
+                    <strong class="preview-label">AI Winning Chance</strong>
+                    <span id="preview-winning-chance" class="preview-val highlight-blue">-</span>
+                </div>
+            </div>
+            
+            <div class="preview-section">
+                <strong class="preview-label">Supporting Documents</strong>
+                <div id="preview-document-list" class="preview-doc-container">None selected</div>
+            </div>
+            
+            <div class="preview-section" style="margin-bottom: 0;">
+                <strong class="preview-label">Detailed Proposal / Work Plan</strong>
+                <div id="preview-proposal-text" class="preview-proposal-box">-</div>
+            </div>
+        </div>
+
+        <div class="preview-modal-footer">
+            <button type="button" id="btn-modal-edit" class="btn-edit">
+                Edit Bid
+            </button>
+            <button type="button" id="btn-modal-confirm" class="btn-confirm">
+                Confirm Submission
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let selectedFiles = [];
+    document.getElementById('btn-generate-ai').addEventListener('click', function () {
+        const btn = this;
+        const btnText = document.getElementById('ai-btn-text');
+        const spinner = document.getElementById('ai-spinner');
+        const textarea = document.getElementById('proposal');
+
+        // Disable button and show spinner
+        btn.disabled = true;
+        btnText.innerText = 'Generating proposal...';
+        spinner.style.display = 'inline-block';
+
+        // Perform AJAX request
+        fetch("{% url 'generate_proposal_ai' tender.id %}", {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json'
+            }
+        })
+            .then(response => response.json().then(data => ({ status: response.status, body: data })))
+            .then(res => {
+                btn.disabled = false;
+                btnText.innerText = 'Generate Proposal with AI';
+                spinner.style.display = 'none';
+
+                if (res.status === 200 && res.body.proposal) {
+                    textarea.value = res.body.proposal;
+                    // Focus on textarea so the user can edit it
+                    textarea.focus();
+                } else {
+                    alert(res.body.error || 'Failed to generate proposal. Please try writing manually.');
+                }
+            })
+            .catch(err => {
+                btn.disabled = false;
+                btnText.innerText = 'Generate Proposal with AI';
+                spinner.style.display = 'none';
+                alert('A network error occurred. Please try again or type manually.');
+                console.error(err);
+            });
+    });
+
+    // AI Bid Advisor logic
+    (function () {
+        // 1. Fetch the actual Tender Budget dynamically from the database
+        const tenderBudget = parseFloat("{{ tender.budget }}");
+
+        if (isNaN(tenderBudget) || tenderBudget <= 0) return;
+
+        // 2. Automatically calculate suggested bid price (92% of budget)
+        const suggestedBidPrice = Math.round(tenderBudget * 0.92);
+
+        // 3. Automatically calculate market average (94% of budget)
+        const marketAverage = Math.round(tenderBudget * 0.94);
+
+        // 4. Automatically calculate client savings (budget minus suggested price)
+        const clientSavings = tenderBudget - suggestedBidPrice;
+
+        // Populate initial calculated values in the DOM
+        document.getElementById('advisor-suggested').innerText = suggestedBidPrice.toLocaleString('en-IN');
+        document.getElementById('advisor-market').innerText = marketAverage.toLocaleString('en-IN');
+        document.getElementById('advisor-savings').innerText = clientSavings.toLocaleString('en-IN');
+
+        const amountInput = document.getElementById('amount');
+        const progressChanceVal = document.getElementById('advisor-chance-val');
+        const progressBar = document.getElementById('advisor-progress-bar');
+        const statusBadge = document.getElementById('advisor-status-badge');
+        const starsContainer = document.getElementById('advisor-stars');
+        const feedbackText = document.getElementById('advisor-feedback-text');
+
+        // 5. Button handler to fill in the suggested price
+        document.getElementById('btn-use-suggested').addEventListener('click', function () {
+            amountInput.value = suggestedBidPrice;
+            // Dispatch input event to trigger real-time feedback
+            amountInput.dispatchEvent(new Event('input'));
+        });
+
+        // Click handler for Tender Budget card selection
+        document.getElementById('card-budget').addEventListener('click', function () {
+            amountInput.value = tenderBudget;
+            amountInput.dispatchEvent(new Event('input'));
+        });
+
+        // Click handler for Suggested Price card selection
+        document.getElementById('card-suggested').addEventListener('click', function () {
+            amountInput.value = suggestedBidPrice;
+            amountInput.dispatchEvent(new Event('input'));
+        });
+
+        // Click handler for Market Average card selection
+        document.getElementById('card-market').addEventListener('click', function () {
+            amountInput.value = marketAverage;
+            amountInput.dispatchEvent(new Event('input'));
+        });
+
+        // 6. Real-time input change analyzer function
+        function analyzeBidAmount() {
+            const val = amountInput.value.trim();
+            if (!val) {
+                // Default/Empty state
+                progressChanceVal.innerText = '0%';
+                progressBar.style.width = '0%';
+                statusBadge.innerText = 'Ready';
+                statusBadge.style.background = 'rgba(234, 179, 8, 0.15)';
+                statusBadge.style.color = '#eab308';
+                starsContainer.innerHTML = '- <span id="advisor-stars-label" style="color: var(--text-soft); font-size: 0.8rem; font-weight: normal; margin-left: 4px;">Neutral</span>';
+                feedbackText.innerText = 'Please enter a bid amount to begin real-time competitive analysis.';
+                return;
+            }
+
+            const bidAmount = parseFloat(val);
+            if (isNaN(bidAmount) || bidAmount <= 0) return;
+
+            // Bid Percentage calculation
+            const pct = (bidAmount / tenderBudget) * 100;
+
+            let statusStr = '';
+            let feedbackStr = '';
+            let chancePercent = 0;
+            let starsStr = '';
+            let starsLabel = '';
+            let badgeBg = '';
+            let badgeColor = '';
+
+            if (pct >= 90 && pct <= 95) {
+                // Highly Competitive Bid
+                statusStr = 'Highly Competitive Bid';
+                feedbackStr = "This bid is close to the optimal market range and provides a strong balance between competitiveness and profitability.";
+                chancePercent = 85;
+                starsStr = '★★★★★';
+                starsLabel = 'Excellent';
+                badgeBg = 'rgba(34, 197, 94, 0.15)';
+                badgeColor = '#22c55e';
+            } else if (pct >= 80 && pct < 90) {
+                // Competitive Bid
+                statusStr = 'Competitive Bid';
+                feedbackStr = "This bid is attractive to the client while maintaining reasonable profitability.";
+                chancePercent = 75;
+                starsStr = '★★★★';
+                starsLabel = 'Good';
+                badgeBg = 'rgba(34, 197, 94, 0.15)';
+                badgeColor = '#22c55e';
+            } else if (pct >= 70 && pct < 80) {
+                // Low Bid
+                statusStr = 'Low Bid';
+                feedbackStr = "Your bid is lower than average. While it may attract attention, it can reduce profitability.";
+                chancePercent = 60;
+                starsStr = '★★★';
+                starsLabel = 'Average';
+                badgeBg = 'rgba(234, 179, 8, 0.15)';
+                badgeColor = '#eab308';
+            } else if (pct >= 50 && pct < 70) {
+                // Very Low Bid
+                statusStr = 'Very Low Bid';
+                feedbackStr = "This bid is significantly lower than the project value. Clients may question whether all requirements can be delivered.";
+                chancePercent = 35;
+                starsStr = '★★';
+                starsLabel = 'Weak';
+                badgeBg = 'rgba(249, 115, 22, 0.15)';
+                badgeColor = '#f97316';
+            } else if (pct < 50) {
+                // Unrealistic Bid
+                statusStr = 'Unrealistic Bid';
+                feedbackStr = "Your bid is far below the project value and may appear unreliable or suspicious to clients.";
+                chancePercent = 5;
+                starsStr = '★';
+                starsLabel = 'Weak';
+                badgeBg = 'rgba(239, 68, 68, 0.15)';
+                badgeColor = '#ef4444';
+            } else {
+                // Expensive Bid (pct > 95)
+                statusStr = 'Expensive Bid';
+                feedbackStr = "Your bid is very close to or exceeds the client budget. Other contractors may offer more competitive pricing.";
+                chancePercent = 45;
+                starsStr = '★★';
+                starsLabel = 'Weak';
+                badgeBg = 'rgba(239, 68, 68, 0.15)';
+                badgeColor = '#ef4444';
+            }
+
+            // Update UI
+            progressChanceVal.innerText = chancePercent + '%';
+            progressBar.style.width = chancePercent + '%';
+            statusBadge.innerText = statusStr;
+            statusBadge.style.background = badgeBg;
+            statusBadge.style.color = badgeColor;
+            starsContainer.innerHTML = starsStr + ` <span id="advisor-stars-label" style="color: var(--text-soft); font-size: 0.8rem; font-weight: normal; margin-left: 4px;">${starsLabel}</span>`;
+            feedbackText.innerText = feedbackStr;
+        }
+
+        const previewModal = document.getElementById('preview-modal');
+        const btnPreview = document.getElementById('btn-preview-bid');
+        const btnModalEdit = document.getElementById('btn-modal-edit');
+        const btnModalConfirm = document.getElementById('btn-modal-confirm');
+
+        btnPreview.addEventListener('click', function () {
+            // Validation check for required fields before previewing
+            const amt = document.getElementById('amount').value.trim();
+            const prop = document.getElementById('proposal').value.trim();
+
+            if (!amt || parseFloat(amt) <= 0) {
+                alert("Please enter a valid bid amount.");
+                document.getElementById('amount').focus();
+                return;
+            }
+            if (!prop) {
+                alert("Please enter your detailed proposal.");
+                document.getElementById('proposal').focus();
+                return;
+            }
+
+            // Fill modal fields
+            document.getElementById('preview-amount').innerText = parseFloat(amt).toLocaleString('en-IN');
+
+            const days = document.getElementById('completion_time').value.trim();
+            document.getElementById('preview-completion').innerText = days ? `${days} Days` : 'Not specified';
+
+            document.getElementById('preview-winning-chance').innerText = document.getElementById('advisor-chance-val').innerText;
+
+            const previewDocList = document.getElementById('preview-document-list');
+            previewDocList.innerHTML = '';
+            if (selectedFiles && selectedFiles.length > 0) {
+                selectedFiles.forEach(file => {
+                    const item = document.createElement('div');
+                    item.className = 'preview-doc-item';
+
+                    const fileType = file.type || '';
+                    const fileNameLower = (file.name || '').toLowerCase();
+
+                    if (fileType.startsWith('image/')) {
+                        item.innerHTML = `<i class="fas fa-image" style="color: #4ade80;"></i> ${file.name}`;
+                    } else if (fileNameLower.endsWith('.pdf')) {
+                        item.innerHTML = `<i class="fas fa-file-pdf" style="color: #f87171;"></i> ${file.name}`;
+                    } else {
+                        item.innerHTML = `<i class="fas fa-file-word" style="color: #60a5fa;"></i> ${file.name}`;
+                    }
+                    previewDocList.appendChild(item);
+                });
+            } else {
+                previewDocList.innerText = 'None selected';
+            }
+
+            document.getElementById('preview-proposal-text').innerText = prop;
+
+            // Show modal with animation
+            previewModal.style.display = 'flex';
+            setTimeout(() => {
+                previewModal.style.opacity = '1';
+                previewModal.firstElementChild.style.transform = 'translateY(0)';
+            }, 10);
+        });
+
+        function hidePreviewModal() {
+            previewModal.style.opacity = '0';
+            previewModal.firstElementChild.style.transform = 'translateY(-20px)';
+            setTimeout(() => {
+                previewModal.style.display = 'none';
+            }, 300);
+        }
+
+        btnModalEdit.addEventListener('click', hidePreviewModal);
+
+        btnModalConfirm.addEventListener('click', function () {
+            const form = document.querySelector('.form-container form');
+            const dataTransfer = new DataTransfer();
+            selectedFiles.forEach(file => dataTransfer.items.add(file));
+            document.getElementById('supporting_doc').files = dataTransfer.files;
+            form.submit();
+        });
+
+        document.querySelector('.form-container form').addEventListener('submit', function () {
+            if (selectedFiles && selectedFiles.length > 0) {
+                const dataTransfer = new DataTransfer();
+                selectedFiles.forEach(file => dataTransfer.items.add(file));
+                document.getElementById('supporting_doc').files = dataTransfer.files;
+            }
+        });
+
+        // Close on click outside modal content
+        previewModal.addEventListener('click', function (e) {
+            if (e.target === previewModal) {
+                hidePreviewModal();
+            }
+        });
+
+        const fileInput = document.getElementById('supporting_doc');
+        const previewGrid = document.getElementById('file-preview-grid');
+
+        function renderPreviews() {
+            previewGrid.innerHTML = '';
+            selectedFiles.forEach((file, index) => {
+                const card = document.createElement('div');
+                card.style.background = 'rgba(255, 255, 255, 0.04)';
+                card.style.border = '1px solid var(--line)';
+                card.style.borderRadius = '16px';
+                card.style.padding = '10px';
+                card.style.display = 'flex';
+                card.style.flexDirection = 'column';
+                card.style.alignItems = 'center';
+                card.style.justifyContent = 'center';
+                card.style.textAlign = 'center';
+                card.style.position = 'relative';
+                card.style.minHeight = '110px';
+                card.style.transition = 'transform 0.2s ease, border-color 0.2s ease';
+                card.className = 'file-preview-card';
+
+                // Remove Button
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.innerHTML = '&times;';
+                removeBtn.style.position = 'absolute';
+                removeBtn.style.top = '5px';
+                removeBtn.style.right = '5px';
+                removeBtn.style.background = 'rgba(239, 68, 68, 0.15)';
+                removeBtn.style.border = 'none';
+                removeBtn.style.borderRadius = '50%';
+                removeBtn.style.width = '20px';
+                removeBtn.style.height = '20px';
+                removeBtn.style.color = '#ef4444';
+                removeBtn.style.cursor = 'pointer';
+                removeBtn.style.display = 'flex';
+                removeBtn.style.alignItems = 'center';
+                removeBtn.style.justifyContent = 'center';
+                removeBtn.style.fontSize = '14px';
+                removeBtn.style.fontWeight = 'bold';
+                removeBtn.style.lineHeight = '1';
+                removeBtn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    selectedFiles.splice(index, 1);
+                    renderPreviews();
+                });
+                card.appendChild(removeBtn);
+
+                const nameSpan = document.createElement('span');
+                nameSpan.innerText = file.name;
+                nameSpan.style.fontSize = '0.72rem';
+                nameSpan.style.color = 'var(--text-soft)';
+                nameSpan.style.marginTop = '8px';
+                nameSpan.style.maxWidth = '90px';
+                nameSpan.style.whiteSpace = 'nowrap';
+                nameSpan.style.overflow = 'hidden';
+                nameSpan.style.textOverflow = 'ellipsis';
+                nameSpan.title = file.name;
+
+                const fileType = file.type || '';
+                const fileNameLower = (file.name || '').toLowerCase();
+
+                // Check if file is image
+                if (fileType.startsWith('image/')) {
+                    const img = document.createElement('img');
+                    img.src = URL.createObjectURL(file);
+                    img.style.width = '50px';
+                    img.style.height = '50px';
+                    img.style.objectFit = 'cover';
+                    img.style.borderRadius = '8px';
+                    img.style.border = '1px solid rgba(255, 255, 255, 0.1)';
+                    card.appendChild(img);
+                } else {
+                    const iconDiv = document.createElement('div');
+                    iconDiv.style.width = '50px';
+                    iconDiv.style.height = '50px';
+                    iconDiv.style.borderRadius = '8px';
+                    iconDiv.style.display = 'flex';
+                    iconDiv.style.alignItems = 'center';
+                    iconDiv.style.justifyContent = 'center';
+                    iconDiv.style.fontSize = '1.5rem';
+                    iconDiv.style.color = '#fff';
+
+                    if (fileNameLower.endsWith('.pdf')) {
+                        iconDiv.style.background = 'rgba(239, 68, 68, 0.15)';
+                        iconDiv.style.color = '#ef4444';
+                        iconDiv.innerHTML = '<i class="fas fa-file-pdf"></i>';
+                    } else if (fileNameLower.endsWith('.docx') || fileNameLower.endsWith('.doc')) {
+                        iconDiv.style.background = 'rgba(59, 130, 246, 0.15)';
+                        iconDiv.style.color = '#3b82f6';
+                        iconDiv.innerHTML = '<i class="fas fa-file-word"></i>';
+                    } else {
+                        iconDiv.style.background = 'rgba(255, 255, 255, 0.08)';
+                        iconDiv.innerHTML = '<i class="fas fa-file"></i>';
+                    }
+                    card.appendChild(iconDiv);
+                }
+
+                card.appendChild(nameSpan);
+                previewGrid.appendChild(card);
+            });
+        }
+
+        fileInput.addEventListener('change', function () {
+            const files = this.files;
+            if (files) {
+                Array.from(files).forEach(file => {
+                    if (!selectedFiles.some(f => f.name === file.name && f.size === file.size)) {
+                        selectedFiles.push(file);
+                    }
+                });
+            }
+            this.value = ''; // Reset input to allow re-selecting same files
+            renderPreviews();
+        });
+
+        amountInput.addEventListener('input', analyzeBidAmount);
+        // Run initial analysis block
+        analyzeBidAmount();
+    })();
+</script>
+{% endblock %}

@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- Custom Styles matching dashboard design system -->
+<style>
+    .inner-nav {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 12px 25px;
+        border-radius: 100px;
+        margin-bottom: 30px;
+        display: flex;
+        align-items: center;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+    .inner-nav a {
+        color: rgba(255, 255, 255, 0.65);
+        text-decoration: none;
+        margin-right: 20px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+    }
+    .inner-nav a:hover, .inner-nav a.active {
+        color: var(--primary);
+        text-shadow: 0 0 10px rgba(0, 210, 255, 0.3);
+    }
+    .page-title {
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+        background: linear-gradient(135deg, #fff 30%, var(--primary) 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .project-split {
+        display: flex;
+        gap: 30px;
+        flex-wrap: wrap;
+        margin-top: 25px;
+    }
+    .premium-panel {
+        flex: 1;
+        min-width: 320px;
+        background: rgba(18, 18, 24, 0.45);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 30px;
+        border-radius: 24px;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.15);
+        position: relative;
+    }
+    .panel-header {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #fff;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        padding-bottom: 15px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .detail-item {
+        margin-bottom: 15px;
+        font-size: 0.95rem;
+    }
+    .detail-item strong {
+        color: var(--text-dim);
+        font-weight: 500;
+        display: inline-block;
+        width: 120px;
+    }
+    .detail-item span {
+        color: #fff;
+        font-weight: 600;
+    }
+    .star-rating {
+        display: flex;
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+    .star-rating input {
+        display: none;
+    }
+    .star-rating label {
+        font-size: 35px;
+        color: rgba(255,255,255,0.15);
+        cursor: pointer;
+        transition: transform 0.2s, color 0.2s;
+    }
+    .star-rating label:hover,
+    .star-rating label:hover ~ label,
+    .star-rating input:checked ~ label {
+        color: #f59e0b;
+        text-shadow: 0 0 10px rgba(245, 158, 11, 0.3);
+    }
+    .star-rating label:active {
+        transform: scale(0.9);
+    }
+    textarea.feedback-input {
+        width: 100%;
+        height: 100px;
+        background-color: rgba(255, 255, 255, 0.03) !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        padding: 14px 16px !important;
+        border-radius: 12px !important;
+        color: #fff !important;
+        font-family: inherit;
+        resize: none;
+        outline: none;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        margin-top: 10px;
+        margin-bottom: 20px;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+    textarea.feedback-input:focus {
+        border-color: var(--primary) !important;
+        box-shadow: 0 0 0 4px rgba(0, 210, 255, 0.15), inset 0 2px 4px rgba(0, 0, 0, 0.05) !important;
+        background-color: rgba(255, 255, 255, 0.05) !important;
+        transform: translateY(-1px);
+    }
+</style>
+
+<!-- Organization Inner Navigation -->
+<div class="inner-nav">
+    <a href="{% url 'org_dashboard' %}">Dashboard Overview</a>
+    <a href="{% url 'org_my_tenders' %}">My Tenders Database</a>
+    <a href="/admin/logout/?next=/" style="color: #ef4444; margin-left: auto; margin-right: 0;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+</div>
+
+<h2 class="page-title">Project Control Room</h2>
+<p style="color: var(--text-dim); font-size: 0.95rem;">
+    Tracking progress on project: <strong style="color: var(--primary);">{{ project.title }}</strong>
+</p>
+<p style="margin-top: 10px; margin-bottom: 20px;"><a href="{% url 'org_my_tenders' %}" style="color: var(--primary); text-decoration: none;"><i class="fas fa-arrow-left"></i> Back to Tenders Registry</a></p>
+
+<div class="project-split">
+    <!-- Project tracking -->
+    <div class="premium-panel" style="max-width: 760px;">
+        <div class="panel-header" style="border-color: rgba(245, 158, 11, 0.2);">
+            <i class="fas fa-tasks" style="color: #f59e0b;"></i> Execution Status
+        </div>
+        
+        <div class="detail-item" style="margin-bottom: 25px;">
+            <strong>Status:</strong> 
+            {% if project.winner_detail.project_status == 'Completed' %}
+            <span class="badge badge-success" style="font-size: 0.95rem; padding: 6px 14px;">Completed</span>
+            {% else %}
+            <span class="badge badge-warning" style="font-size: 0.95rem; padding: 6px 14px;">{{ project.winner_detail.project_status }}</span>
+            {% endif %}
+        </div>
+        
+        <div class="detail-item">
+            <strong>Start Date:</strong> <span>{{ project.winner_detail.start_date|default:"Waiting for contractor..." }}</span>
+        </div>
+        <div class="detail-item">
+            <strong>Deadline Date:</strong> <span>{{ project.winner_detail.expected_completion|default:"Waiting for contractor..." }}</span>
+        </div>
+        
+        <hr style="border: none; border-top: 1px dashed rgba(255,255,255,0.08); margin: 25px 0;">
+        <p style="color: var(--text-dim); line-height: 1.6; margin-bottom: 20px;">
+            Reviews and ratings are now managed from the organization dashboard.
+        </p>
+        <a href="{% url 'org_dashboard' %}?section=reviews" class="btn btn-primary" style="display: inline-flex; padding: 12px 18px; font-weight: 700; text-decoration: none;">
+            <i class="fas fa-star-half-alt"></i> Open Review & Rating
+        </a>
+    </div>
+</div>
+
+{% endblock %}

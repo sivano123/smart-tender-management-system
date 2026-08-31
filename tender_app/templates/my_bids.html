@@ -1,0 +1,463 @@
+{% extends 'base.html' %}
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    .contractor-page {
+        position: relative;
+        isolation: isolate;
+        width: min(1220px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 44px 0 70px;
+        color: #e5edf7;
+    }
+
+    .contractor-page::before,
+    .contractor-page::after {
+        content: "";
+        position: fixed;
+        z-index: -2;
+        border-radius: 999px;
+        filter: blur(90px);
+        opacity: 0.42;
+        pointer-events: none;
+    }
+
+    .contractor-page::before {
+        width: 430px;
+        height: 430px;
+        left: -110px;
+        top: 120px;
+        background: #0ea5e9;
+    }
+
+    .contractor-page::after {
+        width: 520px;
+        height: 520px;
+        right: -140px;
+        top: 330px;
+        background: #7c3aed;
+    }
+
+    .particle-field {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background-image:
+            radial-gradient(circle, rgba(56, 217, 255, 0.22) 0 1px, transparent 1.6px),
+            radial-gradient(circle, rgba(16, 185, 129, 0.16) 0 1px, transparent 1.7px);
+        background-size: 86px 86px, 130px 130px;
+        mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 82%, transparent);
+        animation: drift 26s linear infinite;
+    }
+
+    .hero-panel,
+    .stat-card,
+    .bid-card {
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.84), rgba(15, 23, 42, 0.56));
+        box-shadow: 0 24px 70px rgba(2, 6, 23, 0.32);
+        backdrop-filter: blur(22px);
+    }
+
+    .hero-panel {
+        position: relative;
+        overflow: hidden;
+        padding: clamp(24px, 4vw, 38px);
+        border-radius: 30px;
+        animation: rise 650ms ease both;
+    }
+
+    .hero-panel::before {
+        content: "";
+        position: absolute;
+        inset: -2px;
+        z-index: -1;
+        background:
+            radial-gradient(circle at 18% 0%, rgba(14, 165, 233, 0.24), transparent 34%),
+            radial-gradient(circle at 82% 0%, rgba(124, 58, 237, 0.24), transparent 32%);
+    }
+
+    .kicker,
+    .metric-label,
+    .mini-label {
+        color: #94a3b8;
+        font-size: 0.76rem;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .hero-panel h1 {
+        margin: 10px 0 12px;
+        font-size: clamp(2.25rem, 5vw, 4.4rem);
+        line-height: 0.98;
+        letter-spacing: 0;
+        color: #ffffff;
+    }
+
+    .hero-panel p {
+        max-width: 720px;
+        margin: 0;
+        color: #aab7c8;
+        font-size: 1.03rem;
+        line-height: 1.7;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 14px;
+        margin: 22px 0;
+    }
+
+    .stat-card {
+        min-height: 132px;
+        padding: 18px;
+        border-radius: 22px;
+        transition: transform 180ms ease, border-color 180ms ease;
+    }
+
+    .stat-card:hover,
+    .bid-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(56, 217, 255, 0.34);
+    }
+
+    .stat-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        margin-bottom: 14px;
+        border-radius: 14px;
+        color: #ffffff;
+        background: linear-gradient(135deg, #0ea5e9, #2563eb);
+        box-shadow: 0 12px 28px rgba(14, 165, 233, 0.24);
+    }
+
+    .stat-value {
+        color: #ffffff;
+        font-size: 1.72rem;
+        font-weight: 950;
+    }
+
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+        align-items: start;
+    }
+
+    .bids-grid {
+        display: grid;
+        gap: 16px;
+    }
+
+    .bid-card {
+        position: relative;
+        overflow: hidden;
+        padding: 22px;
+        border-radius: 24px;
+        transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .bid-top {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 16px;
+        align-items: start;
+    }
+
+    .tender-link {
+        color: #ffffff;
+        text-decoration: none;
+        font-size: 1.25rem;
+        font-weight: 950;
+        line-height: 1.25;
+    }
+
+    .tender-link:hover {
+        color: #7dd3fc;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 12px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 950;
+        white-space: nowrap;
+    }
+
+    .status-accepted {
+        color: #bbf7d0;
+        border: 1px solid rgba(34, 197, 94, 0.26);
+        background: rgba(34, 197, 94, 0.14);
+    }
+
+    .status-rejected {
+        color: #fecaca;
+        border: 1px solid rgba(239, 68, 68, 0.28);
+        background: rgba(239, 68, 68, 0.13);
+    }
+
+    .status-pending {
+        color: #fde68a;
+        border: 1px solid rgba(245, 158, 11, 0.28);
+        background: rgba(245, 158, 11, 0.13);
+    }
+
+    .bid-metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 18px;
+    }
+
+    .mini-metric {
+        min-height: 78px;
+        padding: 13px;
+        border: 1px solid rgba(148, 163, 184, 0.14);
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.065);
+    }
+
+    .mini-value {
+        margin-top: 5px;
+        color: #ffffff;
+        font-weight: 950;
+        overflow-wrap: anywhere;
+    }
+
+    .timeline {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 18px;
+    }
+
+    .timeline-step {
+        min-height: 86px;
+        padding: 12px;
+        border: 1px solid rgba(148, 163, 184, 0.13);
+        border-radius: 15px;
+        background: rgba(255, 255, 255, 0.055);
+    }
+
+    .timeline-dot {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        margin-bottom: 8px;
+        border-radius: 50%;
+        color: #052e16;
+        background: #86efac;
+        font-size: 0.74rem;
+        font-weight: 950;
+    }
+
+    .timeline-step.active .timeline-dot {
+        color: #ffffff;
+        background: linear-gradient(135deg, #0ea5e9, #2563eb);
+        animation: pulse 1.7s ease-in-out infinite;
+    }
+
+    .timeline-title {
+        color: #dbeafe;
+        font-size: 0.76rem;
+        font-weight: 900;
+        line-height: 1.25;
+    }
+
+    .action-row {
+        margin-top: 18px;
+    }
+
+    .withdraw-btn,
+    .browse-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: 1px solid rgba(239, 68, 68, 0.28);
+        border-radius: 14px;
+        padding: 10px 14px;
+        color: #fecaca;
+        background: rgba(239, 68, 68, 0.12);
+        cursor: pointer;
+        font-weight: 900;
+        text-decoration: none;
+    }
+
+    .browse-btn {
+        border-color: rgba(14, 165, 233, 0.28);
+        color: #dbeafe;
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(37, 99, 235, 0.22));
+    }
+
+    .empty-state {
+        padding: 70px 24px;
+        text-align: center;
+        border-radius: 24px;
+    }
+
+    @keyframes rise {
+        from { opacity: 0; transform: translateY(18px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes drift {
+        to { background-position: 86px 86px, 130px 130px; }
+    }
+
+    @keyframes pulse {
+        0%, 100% { box-shadow: 0 0 0 6px rgba(14, 165, 233, 0.09); }
+        50% { box-shadow: 0 0 0 13px rgba(14, 165, 233, 0.01); }
+    }
+
+    @media (max-width: 1050px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .dashboard-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 720px) {
+        .contractor-page {
+            width: min(100% - 20px, 1220px);
+        }
+
+        .stats-grid,
+        .bid-metrics,
+        .timeline,
+        .bid-top {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="contractor-page">
+    <div class="particle-field"></div>
+
+    <header class="hero-panel">
+        <span class="kicker">Contractor Bid Command Center</span>
+        <h1>My Submitted Bids</h1>
+        <p>Track every proposal, review live decision status, and understand your competitive position across tender opportunities.</p>
+    </header>
+
+    <section class="stats-grid">
+        <div class="stat-card"><span class="stat-icon"><i class="fas fa-file-signature"></i></span><div class="metric-label">Total Bids</div><div class="stat-value counter" id="totalBids" data-target="0">0</div></div>
+        <div class="stat-card"><span class="stat-icon" style="background:linear-gradient(135deg,#22c55e,#0f766e);"><i class="fas fa-trophy"></i></span><div class="metric-label">Accepted Bids</div><div class="stat-value counter" id="acceptedBids" data-target="0">0</div></div>
+        <div class="stat-card"><span class="stat-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706);"><i class="fas fa-clock"></i></span><div class="metric-label">Pending Bids</div><div class="stat-value counter" id="pendingBids" data-target="0">0</div></div>
+        <div class="stat-card"><span class="stat-icon" style="background:linear-gradient(135deg,#ef4444,#b91c1c);"><i class="fas fa-circle-xmark"></i></span><div class="metric-label">Rejected Bids</div><div class="stat-value counter" id="rejectedBids" data-target="0">0</div></div>
+        <div class="stat-card"><span class="stat-icon" style="background:linear-gradient(135deg,#8b5cf6,#2563eb);"><i class="fas fa-chart-line"></i></span><div class="metric-label">Success Rate</div><div class="stat-value"><span class="counter" id="successRate" data-target="0">0</span>%</div></div>
+    </section>
+
+    <div class="dashboard-grid">
+        <main class="bids-grid">
+            {% for bid in bids %}
+            <article class="bid-card bid-row"
+                data-status="{{ bid.dynamic_status }}"
+                data-amount="{{ bid.amount }}"
+                data-budget="{{ bid.tender.budget|default:0 }}">
+                <div class="bid-top">
+                    <div>
+                        <a href="{% url 'contractor_tender_detail' bid.tender.id %}" class="tender-link">
+                            <i class="fas fa-file-invoice"></i> {{ bid.tender.title }}
+                        </a>
+                        <div class="mini-label" style="margin-top: 10px;">Organization</div>
+                        <div class="mini-value">{{ bid.tender.user.profile.org_name|default:bid.tender.user.username }}</div>
+                    </div>
+                    <div>
+                        {% if bid.dynamic_status == 'Accepted' %}
+                        <span class="status-badge status-accepted"><i class="fas fa-check-circle"></i> Accepted</span>
+                        {% elif bid.dynamic_status == 'Rejected' %}
+                        <span class="status-badge status-rejected"><i class="fas fa-times-circle"></i> Rejected</span>
+                        {% else %}
+                        <span class="status-badge status-pending"><i class="fas fa-clock"></i> Pending</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="bid-metrics">
+                    <div class="mini-metric"><span class="mini-label">Bid Amount</span><div class="mini-value">₹{{ bid.amount }}</div></div>
+                    <div class="mini-metric"><span class="mini-label">Submission Date</span><div class="mini-value">{{ bid.tender.published_at|date:"d M Y, h:i A"|default:"Recorded" }}</div></div>
+                    <div class="mini-metric"><span class="mini-label">Tender Deadline</span><div class="mini-value">{{ bid.tender.deadline|date:"d M Y"|default:bid.tender.deadline }}</div></div>
+                </div>
+
+                <div class="timeline">
+                    <div class="timeline-step"><span class="timeline-dot"><i class="fas fa-check"></i></span><div class="timeline-title">Tender Published</div></div>
+                    <div class="timeline-step"><span class="timeline-dot"><i class="fas fa-check"></i></span><div class="timeline-title">Proposal Submitted</div></div>
+                    <div class="timeline-step {% if bid.dynamic_status == 'Pending' %}active{% endif %}"><span class="timeline-dot">3</span><div class="timeline-title">Under Review</div></div>
+                    <div class="timeline-step {% if bid.dynamic_status == 'Pending' %}active{% endif %}"><span class="timeline-dot">4</span><div class="timeline-title">Evaluation</div></div>
+                    <div class="timeline-step {% if bid.dynamic_status != 'Pending' %}active{% endif %}"><span class="timeline-dot">5</span><div class="timeline-title">Decision</div></div>
+                </div>
+
+                <div class="action-row">
+                    {% if bid.tender.status != 'Closed' and bid.tender.deadline >= today %}
+                    <form method="POST" action="{% url 'withdraw_bid' bid.id %}" onsubmit="return confirm('Are you sure you want to withdraw this bid?');" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="withdraw-btn"><i class="fas fa-trash-alt"></i> Withdraw Bid</button>
+                    </form>
+                    {% else %}
+                    <span class="mini-label">Non-reversible</span>
+                    {% endif %}
+                </div>
+            </article>
+            {% empty %}
+            <div class="hero-panel empty-state">
+                <i class="fas fa-inbox" style="font-size: 3.4rem; color: #38bdf8; opacity: 0.35; margin-bottom: 18px;"></i>
+                <h2 style="margin:0 0 8px;color:#fff;">No bids submitted yet</h2>
+                <p style="margin:0 auto 24px; color:#aab7c8;">Explore available tenders and start your first application.</p>
+                <a href="{% url 'contractor_tenders' %}" class="browse-btn"><i class="fas fa-search"></i> Browse Tenders</a>
+            </div>
+            {% endfor %}
+        </main>
+    </div>
+</div>
+
+<script>
+    const rows = Array.from(document.querySelectorAll('.bid-row'));
+
+    function hydrateBidDashboard() {
+        const total = rows.length;
+        const accepted = rows.filter(row => row.dataset.status === 'Accepted').length;
+        const rejected = rows.filter(row => row.dataset.status === 'Rejected').length;
+        const pending = rows.filter(row => row.dataset.status === 'Pending').length;
+        const success = total ? Math.round((accepted / total) * 100) : 0;
+
+        const values = { totalBids: total, acceptedBids: accepted, rejectedBids: rejected, pendingBids: pending, successRate: success };
+        Object.entries(values).forEach(([id, value]) => {
+            const node = document.getElementById(id);
+            if (node) node.dataset.target = value;
+        });
+    }
+
+    function animateCounters() {
+        document.querySelectorAll('.counter').forEach((counter) => {
+            const target = Number(counter.dataset.target || 0);
+            const duration = 750;
+            const start = performance.now();
+            function tick(now) {
+                const p = Math.min((now - start) / duration, 1);
+                counter.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))).toLocaleString('en-IN');
+                if (p < 1) requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+        });
+    }
+
+    hydrateBidDashboard();
+    animateCounters();
+</script>
+{% endblock %}

@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartTender Admin Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+{{ chart_data|json_script:"admin-chart-data" }}
+
+<style>
+    :root {
+        --admin-bg: #070a12;
+        --admin-panel: rgba(15, 23, 42, 0.72);
+        --admin-panel-strong: rgba(15, 23, 42, 0.92);
+        --admin-line: rgba(148, 163, 184, 0.18);
+        --admin-text: #f8fafc;
+        --admin-muted: #94a3b8;
+        --admin-cyan: #22d3ee;
+        --admin-blue: #3b82f6;
+        --admin-green: #22c55e;
+        --admin-amber: #f59e0b;
+        --admin-red: #ef4444;
+        --admin-violet: #8b5cf6;
+        --admin-radius: 8px;
+    }
+
+    .premium-admin[data-admin-theme="light"] {
+        --admin-bg: #f5f9ff;
+        --admin-panel: rgba(255, 255, 255, 0.82);
+        --admin-panel-strong: rgba(255, 255, 255, 0.98);
+        --admin-line: rgba(15, 23, 42, 0.12);
+        --admin-text: #0f172a;
+        --admin-muted: #64748b;
+        --admin-cyan: #0891b2;
+        --admin-blue: #2563eb;
+        --admin-green: #16a34a;
+        --admin-amber: #d97706;
+        --admin-red: #dc2626;
+        --admin-violet: #7c3aed;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    html,
+    body {
+        margin: 0;
+        min-height: 100%;
+        color-scheme: dark;
+    }
+
+    body {
+        background: var(--admin-bg) !important;
+        color: var(--admin-text);
+        overflow-x: hidden;
+    }
+
+    .premium-admin {
+        min-height: 100vh;
+        width: 100%;
+        color: var(--admin-text);
+        font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+        background:
+            radial-gradient(circle at 15% 10%, rgba(34, 211, 238, 0.2), transparent 28%),
+            radial-gradient(circle at 84% 18%, rgba(139, 92, 246, 0.16), transparent 30%),
+            linear-gradient(135deg, #070a12 0%, #0c1220 52%, #07111f 100%);
+        isolation: isolate;
+        position: relative;
+    }
+
+    .premium-admin[data-admin-theme="light"] {
+        background:
+            radial-gradient(circle at 18% 9%, rgba(14, 165, 233, 0.22), transparent 28%),
+            radial-gradient(circle at 84% 18%, rgba(99, 102, 241, 0.14), transparent 30%),
+            linear-gradient(135deg, #f8fbff 0%, #eef6ff 54%, #f7fbff 100%);
+    }
+
+    .premium-admin::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        background-image:
+            linear-gradient(rgba(34, 211, 238, 0.075) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(34, 211, 238, 0.075) 1px, transparent 1px);
+        background-size: 44px 44px;
+        mask-image: radial-gradient(circle at 50% 20%, black, transparent 72%);
+        animation: gridDrift 18s linear infinite;
+    }
+
+    .premium-admin::after {
+        content: "";
+        position: fixed;
+        inset: auto -12% -26% 18%;
+        height: 38vh;
+        z-index: -1;
+        background: linear-gradient(90deg, rgba(34, 211, 238, 0.18), rgba(59, 130, 246, 0.18), rgba(139, 92, 246, 0.12));
+        filter: blur(55px);
+        transform: rotate(-4deg);
+        animation: auroraPulse 7s ease-in-out infinite alternate;
+        pointer-events: none;
+    }
+
+    @keyframes gridDrift {
+        from { background-position: 0 0, 0 0; }
+        to { background-position: 44px 44px, 44px 44px; }
+    }
+
+    @keyframes auroraPulse {
+        from { opacity: 0.55; transform: rotate(-4deg) translateY(0); }
+        to { opacity: 0.9; transform: rotate(-2deg) translateY(-16px); }
+    }
+
+    .admin-shell {
+        display: grid;
+        grid-template-columns: 300px minmax(0, 1fr);
+        min-height: 100vh;
+    }
+
+    .admin-sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        padding: 22px 18px;
+        border-right: 1px solid var(--admin-line);
+        background: linear-gradient(180deg, rgba(2, 6, 23, 0.98), rgba(8, 13, 28, 0.94));
+        backdrop-filter: blur(22px);
+        overflow-y: auto;
+        box-shadow: inset -1px 0 0 rgba(34, 211, 238, 0.16), 24px 0 80px rgba(2, 6, 23, 0.36);
+    }
+
+    .premium-admin[data-admin-theme="light"] .admin-sidebar {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(232, 244, 255, 0.92));
+        box-shadow: inset -1px 0 0 rgba(14, 165, 233, 0.16), 24px 0 80px rgba(15, 23, 42, 0.08);
+    }
+
+    .brand-lockup {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 8px 26px;
+    }
+
+    .brand-mark {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        border-radius: 8px;
+        background: linear-gradient(135deg, var(--admin-cyan), var(--admin-blue));
+        box-shadow: 0 16px 42px rgba(34, 211, 238, 0.26);
+        color: #020617;
+        font-weight: 900;
+    }
+
+    .brand-title {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: var(--admin-text);
+    }
+
+    .brand-subtitle {
+        color: var(--admin-muted);
+        font-size: 0.78rem;
+    }
+
+    .nav-stack {
+        display: grid;
+        gap: 6px;
+    }
+
+    .admin-nav-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 12px;
+        color: #dbeafe;
+        text-decoration: none;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        transition: 0.22s ease;
+        font-size: 0.92rem;
+        font-weight: 700;
+    }
+
+    .premium-admin[data-admin-theme="light"] .admin-nav-link {
+        color: #334155;
+    }
+
+    .admin-nav-link:hover,
+    .admin-nav-link.active {
+        color: #fff;
+        background: rgba(34, 211, 238, 0.1);
+        border-color: rgba(34, 211, 238, 0.2);
+        transform: translateX(4px);
+    }
+
+    .logout-nav-link {
+        margin-top: 12px;
+        color: #fee2e2;
+        background: rgba(239, 68, 68, 0.12);
+        border-color: rgba(239, 68, 68, 0.24);
+    }
+
+    .logout-nav-link:hover {
+        color: #fff;
+        background: rgba(239, 68, 68, 0.22);
+        border-color: rgba(239, 68, 68, 0.44);
+    }
+
+    .theme-toggle-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin: 0 2px 18px;
+        padding: 12px;
+        border: 1px solid var(--admin-line);
+        border-radius: 14px;
+        background: rgba(34, 211, 238, 0.08);
+    }
+
+    .theme-toggle-copy {
+        display: grid;
+        gap: 2px;
+    }
+
+    .theme-toggle-title {
+        color: var(--admin-text);
+        font-size: 0.86rem;
+        font-weight: 900;
+    }
+
+    .theme-toggle-subtitle {
+        color: var(--admin-muted);
+        font-size: 0.72rem;
+        font-weight: 700;
+    }
+
+    .admin-theme-switch {
+        width: 56px;
+        height: 30px;
+        border: 1px solid rgba(34, 211, 238, 0.35);
+        border-radius: 999px;
+        background: linear-gradient(135deg, rgba(2, 6, 23, 0.86), rgba(30, 64, 175, 0.82));
+        padding: 3px;
+        cursor: pointer;
+        box-shadow: inset 0 0 14px rgba(34, 211, 238, 0.2), 0 10px 24px rgba(2, 6, 23, 0.22);
+    }
+
+    .admin-theme-switch span {
+        display: grid;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        color: #020617;
+        background: linear-gradient(135deg, #67e8f9, #ffffff);
+        transform: translateX(0);
+        transition: transform 0.25s ease, background 0.25s ease;
+    }
+
+    .premium-admin[data-admin-theme="light"] .admin-theme-switch {
+        background: linear-gradient(135deg, #dbeafe, #ffffff);
+        border-color: rgba(37, 99, 235, 0.26);
+    }
+
+    .premium-admin[data-admin-theme="light"] .admin-theme-switch span {
+        transform: translateX(26px);
+        background: linear-gradient(135deg, #f59e0b, #fde68a);
+    }
+
+    .admin-main {
+        min-width: 0;
+        padding: 28px 32px;
+        width: 100%;
+    }
+
+    .admin-topbar {
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        align-items: center;
+        padding: 18px;
+        border: 1px solid var(--admin-line);
+        border-radius: var(--admin-radius);
+        background: rgba(15, 23, 42, 0.58);
+        backdrop-filter: blur(18px);
+        margin-bottom: 22px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .admin-topbar::before {
+        content: "";
+        position: absolute;
+        inset: -2px;
+        background: linear-gradient(120deg, transparent, rgba(34, 211, 238, 0.16), rgba(59, 130, 246, 0.14), transparent);
+        opacity: 0.8;
+        pointer-events: none;
+    }
+
+    .admin-topbar > * {
+        position: relative;
+        z-index: 1;
+    }
+
+    .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--admin-cyan);
+        font-size: 0.72rem;
+        font-weight: 800;
+    }
+
+    .admin-topbar h1 {
+        margin: 4px 0;
+        font-size: clamp(1.7rem, 4vw, 3rem);
+        letter-spacing: 0;
+        color: #fff;
+        background: linear-gradient(92deg, #fff 0%, #67e8f9 42%, #93c5fd 70%, #fff 100%);
+        background-size: 220% auto;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: titleShine 5s linear infinite;
+    }
+
+    .premium-admin[data-admin-theme="light"] .admin-topbar h1 {
+        background: linear-gradient(92deg, #0f172a 0%, #0891b2 42%, #2563eb 70%, #0f172a 100%);
+        background-size: 220% auto;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    @keyframes titleShine {
+        from { background-position: 0% center; }
+        to { background-position: 220% center; }
+    }
+
+    .admin-topbar p,
+    .section-copy {
+        color: #cbd5e1;
+        margin: 0;
+        line-height: 1.55;
+    }
+
+    .admin-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .admin-btn,
+    .admin-btn-secondary,
+    .admin-btn-danger,
+    .admin-btn-ghost {
+        border: 0;
+        border-radius: 14px;
+        min-height: 38px;
+        padding: 10px 15px;
+        font-weight: 800;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        color: #020617;
+        background: linear-gradient(135deg, #67e8f9, #60a5fa);
+        box-shadow: 0 14px 32px rgba(34, 211, 238, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+        transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        white-space: nowrap;
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+    }
+
+    .admin-btn::before,
+    .admin-btn-secondary::before,
+    .admin-btn-danger::before,
+    .admin-btn-ghost::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+        transform: translateX(-120%);
+        transition: transform 0.52s ease;
+        z-index: -1;
+    }
+
+    .admin-btn:hover,
+    .admin-btn-secondary:hover,
+    .admin-btn-danger:hover,
+    .admin-btn-ghost:hover {
+        transform: translateY(-2px) scale(1.015);
+    }
+
+    .admin-btn:hover::before,
+    .admin-btn-secondary:hover::before,
+    .admin-btn-danger:hover::before,
+    .admin-btn-ghost:hover::before {
+        transform: translateX(120%);
+    }
+
+    .admin-btn-secondary {
+        color: #e2e8f0;
+        background: linear-gradient(135deg, rgba(148, 163, 184, 0.16), rgba(59, 130, 246, 0.12));
+        border: 1px solid var(--admin-line);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 28px rgba(2, 6, 23, 0.16);
+    }
+
+    .admin-btn-danger {
+        color: #fff;
+        background: linear-gradient(135deg, #fb7185, #ef4444);
+        border: 1px solid rgba(248, 113, 113, 0.38);
+        box-shadow: 0 14px 30px rgba(239, 68, 68, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    .admin-btn-ghost {
+        color: #cbd5e1;
+        background: rgba(15, 23, 42, 0.42);
+        border: 1px solid var(--admin-line);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .premium-admin[data-admin-theme="light"] .admin-btn-secondary,
+    .premium-admin[data-admin-theme="light"] .admin-btn-ghost {
+        color: #0f172a;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(219, 234, 254, 0.8));
+    }
+
+    .message-stack {
+        display: grid;
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    .admin-message {
+        padding: 13px 15px;
+        border: 1px solid rgba(34, 211, 238, 0.22);
+        border-radius: 8px;
+        background: rgba(34, 211, 238, 0.09);
+        color: #e0f2fe;
+    }
+
+    .section-block {
+        margin-bottom: 24px;
+        scroll-margin-top: 20px;
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 18px;
+        margin: 0 0 14px;
+    }
+
+    .section-heading h2 {
+        margin: 0;
+        font-size: 1.35rem;
+        letter-spacing: 0;
+        color: #fff;
+    }
+
+    .metric-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 14px;
+    }
+
+    .metric-card,
+    .admin-card {
+        border: 1px solid var(--admin-line);
+        border-radius: var(--admin-radius);
+        background: var(--admin-panel);
+        backdrop-filter: blur(18px);
+        box-shadow: 0 22px 80px rgba(2, 6, 23, 0.34);
+        position: relative;
+        transition: transform 0.26s ease, border-color 0.26s ease, box-shadow 0.26s ease;
+    }
+
+    .metric-card::after,
+    .admin-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: linear-gradient(135deg, rgba(34, 211, 238, 0.55), transparent 32%, rgba(59, 130, 246, 0.34));
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.26s ease;
+    }
+
+    .metric-card {
+        position: relative;
+        overflow: hidden;
+        padding: 18px;
+        min-height: 128px;
+        transition: 0.25s ease;
+    }
+
+    .metric-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, var(--tone), transparent 55%);
+        opacity: 0.16;
+    }
+
+    .metric-card:hover,
+    .admin-card:hover {
+        border-color: rgba(34, 211, 238, 0.34);
+        transform: translateY(-3px);
+        box-shadow: 0 30px 92px rgba(34, 211, 238, 0.12), 0 22px 80px rgba(2, 6, 23, 0.32);
+    }
+
+    .metric-card:hover::after,
+    .admin-card:hover::after {
+        opacity: 1;
+    }
+
+    .metric-label,
+    .field-label {
+        color: var(--admin-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-size: 0.72rem;
+        font-weight: 800;
+    }
+
+    .metric-value {
+        position: relative;
+        margin-top: 14px;
+        font-size: 2rem;
+        font-weight: 900;
+    }
+
+    .metric-note {
+        position: relative;
+        margin-top: 8px;
+        color: #cbd5e1;
+        font-size: 0.82rem;
+    }
+
+    .panel-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+        gap: 16px;
+    }
+
+    .chart-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .admin-card {
+        padding: 18px;
+        overflow: hidden;
+    }
+
+    .admin-card h3 {
+        margin: 0 0 14px;
+        font-size: 1rem;
+        color: #fff;
+    }
+
+    .premium-admin[data-admin-theme="light"] .admin-card h3,
+    .premium-admin[data-admin-theme="light"] .section-heading h2,
+    .premium-admin[data-admin-theme="light"] .metric-value,
+    .premium-admin[data-admin-theme="light"] .list-title {
+        color: #0f172a;
+    }
+
+    .premium-admin[data-admin-theme="light"] .section-copy,
+    .premium-admin[data-admin-theme="light"] .admin-topbar p,
+    .premium-admin[data-admin-theme="light"] .metric-note,
+    .premium-admin[data-admin-theme="light"] .list-meta {
+        color: #475569;
+    }
+
+    .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--admin-line);
+        border-radius: 16px;
+        background: linear-gradient(180deg, rgba(2, 6, 23, 0.38), rgba(15, 23, 42, 0.22));
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+    }
+
+    .admin-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        min-width: 820px;
+        font-size: 0.9rem;
+    }
+
+    .admin-table th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        text-align: left;
+        padding: 13px;
+        color: #93c5fd;
+        background: rgba(2, 6, 23, 0.92);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-size: 0.7rem;
+    }
+
+    .premium-admin[data-admin-theme="light"] .admin-table th {
+        color: #1d4ed8;
+        background: rgba(226, 239, 255, 0.96);
+    }
+
+    .admin-table td {
+        padding: 14px;
+        border-top: 1px solid rgba(148, 163, 184, 0.13);
+        color: #e2e8f0;
+        vertical-align: top;
+        transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .premium-admin[data-admin-theme="light"] .admin-table td {
+        color: #1e293b;
+        border-top-color: rgba(15, 23, 42, 0.09);
+    }
+
+    .premium-admin[data-admin-theme="light"] .table-wrap {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(235, 245, 255, 0.58));
+    }
+
+    .admin-table tr:hover td {
+        background: rgba(34, 211, 238, 0.075);
+        box-shadow: inset 0 1px 0 rgba(34, 211, 238, 0.08), inset 0 -1px 0 rgba(34, 211, 238, 0.08);
+    }
+
+    .admin-table td:last-child {
+        min-width: 420px;
+    }
+
+    .admin-table td:last-child form {
+        display: inline-flex !important;
+    }
+
+    .admin-table td:last-child .admin-btn-secondary,
+    .admin-table td:last-child .admin-btn-danger,
+    .admin-table td:last-child .admin-btn-ghost {
+        min-height: 34px;
+        padding: 8px 13px;
+        border-radius: 12px;
+        font-size: 0.84rem;
+        letter-spacing: 0;
+    }
+
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 999px;
+        padding: 5px 9px;
+        font-size: 0.74rem;
+        font-weight: 900;
+        color: #dcfce7;
+        background: rgba(34, 197, 94, 0.13);
+        border: 1px solid rgba(34, 197, 94, 0.22);
+        white-space: nowrap;
+    }
+
+    .status-pill.warning {
+        color: #fef3c7;
+        background: rgba(245, 158, 11, 0.13);
+        border-color: rgba(245, 158, 11, 0.24);
+    }
+
+    .status-pill.danger {
+        color: #fee2e2;
+        background: rgba(239, 68, 68, 0.13);
+        border-color: rgba(239, 68, 68, 0.24);
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .form-field.full {
+        grid-column: 1 / -1;
+    }
+
+    .admin-input,
+    .admin-select,
+    .admin-textarea {
+        width: 100%;
+        border: 1px solid var(--admin-line);
+        border-radius: 12px;
+        background: rgba(2, 6, 23, 0.5);
+        color: #fff;
+        padding: 12px 13px;
+        outline: none;
+        font: inherit;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .premium-admin[data-admin-theme="light"] .admin-input,
+    .premium-admin[data-admin-theme="light"] .admin-select,
+    .premium-admin[data-admin-theme="light"] .admin-textarea {
+        background: rgba(255, 255, 255, 0.76);
+        color: #0f172a;
+    }
+
+    .admin-select option {
+        background: #0f172a;
+        color: #fff;
+    }
+
+    .admin-input:focus,
+    .admin-select:focus,
+    .admin-textarea:focus {
+        border-color: rgba(34, 211, 238, 0.72);
+        box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.1);
+    }
+
+    details.action-panel {
+        display: inline-block;
+        margin: 3px 3px 3px 0;
+    }
+
+    details.action-panel summary {
+        list-style: none;
+        cursor: pointer;
+    }
+
+    details.action-panel summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .inline-action-card {
+        position: absolute;
+        z-index: 20;
+        width: min(420px, calc(100vw - 40px));
+        margin-top: 8px;
+        padding: 14px;
+        border: 1px solid var(--admin-line);
+        border-radius: 16px;
+        background: var(--admin-panel-strong);
+        box-shadow: 0 24px 72px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(34, 211, 238, 0.08);
+        animation: popoverIn 0.18s ease;
+    }
+
+    @keyframes popoverIn {
+        from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .split-list {
+        display: grid;
+        gap: 10px;
+    }
+
+    .list-item {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px;
+        border: 1px solid var(--admin-line);
+        border-radius: 14px;
+        background: rgba(2, 6, 23, 0.28);
+        transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .list-item:hover {
+        transform: translateX(4px);
+        border-color: rgba(34, 211, 238, 0.34);
+        background: rgba(34, 211, 238, 0.07);
+    }
+
+    .list-title {
+        font-weight: 800;
+    }
+
+    .list-meta {
+        color: var(--admin-muted);
+        font-size: 0.82rem;
+        margin-top: 4px;
+    }
+
+    .monitor-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(170px, 1fr));
+        gap: 14px;
+    }
+
+    .monitor-card {
+        padding: 16px;
+        border-radius: 8px;
+        border: 1px solid var(--admin-line);
+        background: rgba(2, 6, 23, 0.34);
+    }
+
+    .progress {
+        height: 8px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.16);
+        margin-top: 14px;
+    }
+
+    .progress span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--admin-cyan), var(--admin-green));
+    }
+
+    .mobile-menu {
+        display: none;
+        margin-bottom: 14px;
+    }
+
+    @media (max-width: 1180px) {
+        .panel-grid,
+        .chart-grid {
+            grid-template-columns: 1fr;
+        }
+        .monitor-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 860px) {
+        .admin-shell {
+            grid-template-columns: 1fr;
+        }
+        .admin-sidebar {
+            position: relative;
+            height: auto;
+            display: none;
+        }
+        .admin-sidebar.open {
+            display: block;
+        }
+        .mobile-menu {
+            display: inline-flex;
+        }
+        .admin-main {
+            padding: 16px;
+        }
+        .admin-topbar {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+        .metric-grid,
+        .monitor-grid,
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+        .form-field.full {
+            grid-column: auto;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="premium-admin">
+    <div class="admin-shell">
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="brand-lockup">
+                <div class="brand-mark">ST</div>
+                <div>
+                    <div class="brand-title">SmartTender</div>
+                    <div class="brand-subtitle">Platform Administration</div>
+                </div>
+            </div>
+            <div class="theme-toggle-card">
+                <div class="theme-toggle-copy">
+                    <span class="theme-toggle-title">Admin Theme</span>
+                    <span class="theme-toggle-subtitle" id="adminThemeLabel">Dark Blue</span>
+                </div>
+                <button class="admin-theme-switch" type="button" id="adminThemeToggle" aria-label="Toggle admin theme">
+                    <span><i class="fas fa-moon"></i></span>
+                </button>
+            </div>
+            <nav class="nav-stack">
+                <a class="admin-nav-link active" href="#dashboard"><i class="fas fa-gauge-high"></i> Dashboard</a>
+                <a class="admin-nav-link" href="#users"><i class="fas fa-users"></i> Users</a>
+                <a class="admin-nav-link" href="#contractors"><i class="fas fa-hard-hat"></i> Contractors</a>
+                <a class="admin-nav-link" href="#organizations"><i class="fas fa-building"></i> Organizations</a>
+                <a class="admin-nav-link" href="#tenders"><i class="fas fa-file-contract"></i> Tenders</a>
+                <a class="admin-nav-link" href="#bids"><i class="fas fa-receipt"></i> Bids</a>
+                <a class="admin-nav-link" href="#payments"><i class="fas fa-credit-card"></i> Payments</a>
+                <a class="admin-nav-link" href="#notifications"><i class="fas fa-bell"></i> Notifications</a>
+                <a class="admin-nav-link" href="#email-center"><i class="fas fa-envelope"></i> Email Center</a>
+                <a class="admin-nav-link" href="#reports"><i class="fas fa-file-export"></i> Reports</a>
+                <a class="admin-nav-link" href="#analytics"><i class="fas fa-chart-line"></i> Analytics</a>
+                <a class="admin-nav-link logout-nav-link" href="{% url 'logout' %}"><i class="fas fa-arrow-right-from-bracket"></i> Logout</a>
+            </nav>
+        </aside>
+
+        <main class="admin-main">
+            <button class="admin-btn-secondary mobile-menu" type="button" onclick="document.getElementById('adminSidebar').classList.toggle('open')">
+                <i class="fas fa-bars"></i> Menu
+            </button>
+
+            <section class="admin-topbar" id="dashboard">
+                <div>
+                    <div class="eyebrow">Enterprise Control Plane</div>
+                    <h1>SmartTender Admin Dashboard</h1>
+                    <p>Manage users, tenders, bids, payments, notifications, email operations, reports, and platform health from one command center.</p>
+                </div>
+                <div class="admin-actions">
+                    <button class="admin-btn-secondary" type="button" onclick="window.print()"><i class="fas fa-file-pdf"></i> Export PDF</button>
+                    <button class="admin-btn" type="button" onclick="exportAdminCSV()"><i class="fas fa-file-excel"></i> Export Excel</button>
+                    <a class="admin-btn-ghost" href="{% url 'logout' %}"><i class="fas fa-arrow-right-from-bracket"></i> Logout</a>
+                </div>
+            </section>
+
+            {% if messages %}
+            <div class="message-stack">
+                {% for message in messages %}
+                <div class="admin-message">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <section class="section-block">
+                <div class="metric-grid">
+                    <div class="metric-card" style="--tone:#22d3ee;"><div class="metric-label">Total Users</div><div class="metric-value counter" data-target="{{ total_users }}">0</div><div class="metric-note">{{ active_users }} active, {{ suspended_users }} suspended</div></div>
+                    <div class="metric-card" style="--tone:#3b82f6;"><div class="metric-label">Total Contractors</div><div class="metric-value counter" data-target="{{ total_contractors }}">0</div><div class="metric-note">Verified supplier network</div></div>
+                    <div class="metric-card" style="--tone:#8b5cf6;"><div class="metric-label">Organizations</div><div class="metric-value counter" data-target="{{ total_orgs }}">0</div><div class="metric-note">Tender creators</div></div>
+                    <div class="metric-card" style="--tone:#22c55e;"><div class="metric-label">Total Tenders</div><div class="metric-value counter" data-target="{{ total_tenders }}">0</div><div class="metric-note">{{ active_tenders }} active, {{ expired_tenders }} expired</div></div>
+                    <div class="metric-card" style="--tone:#f59e0b;"><div class="metric-label">Active Tenders</div><div class="metric-value counter" data-target="{{ active_tenders }}">0</div><div class="metric-note">Currently open</div></div>
+                    <div class="metric-card" style="--tone:#ef4444;"><div class="metric-label">Expired Tenders</div><div class="metric-value counter" data-target="{{ expired_tenders }}">0</div><div class="metric-note">Past deadline</div></div>
+                    <div class="metric-card" style="--tone:#14b8a6;"><div class="metric-label">Total Bids</div><div class="metric-value counter" data-target="{{ total_bids }}">0</div><div class="metric-note">Submitted proposals</div></div>
+                    <div class="metric-card" style="--tone:#10b981;"><div class="metric-label">Revenue Generated</div><div class="metric-value">Rs. <span class="counter" data-target="{{ revenue_generated }}">0</span></div><div class="metric-note">{{ completed_payments }} completed payments</div></div>
+                    <div class="metric-card" style="--tone:#f97316;"><div class="metric-label">Pending Payments</div><div class="metric-value counter" data-target="{{ pending_payments }}">0</div><div class="metric-note">Awaiting checkout</div></div>
+                    <div class="metric-card" style="--tone:#06b6d4;"><div class="metric-label">System Health</div><div class="metric-value">99%</div><div class="metric-note">Database online</div></div>
+                </div>
+            </section>
+
+            <section class="section-block" id="analytics">
+                <div class="section-heading">
+                    <div>
+                        <h2>Analytics</h2>
+                        <p class="section-copy">Tender growth, bid activity, revenue trends, and user registrations.</p>
+                    </div>
+                </div>
+                <div class="chart-grid">
+                    <div class="admin-card"><h3>Tender Growth</h3><canvas id="tenderGrowthChart" height="150"></canvas></div>
+                    <div class="admin-card"><h3>Bid Activity</h3><canvas id="bidActivityChart" height="150"></canvas></div>
+                    <div class="admin-card"><h3>Revenue Trends</h3><canvas id="revenueChart" height="150"></canvas></div>
+                    <div class="admin-card"><h3>User Registrations</h3><canvas id="userChart" height="150"></canvas></div>
+                </div>
+            </section>
+
+            <section class="section-block" id="users">
+                <div class="section-heading">
+                    <div>
+                        <h2>User Management</h2>
+                        <p class="section-copy">View, edit, suspend, activate, delete, reset passwords, and send email.</p>
+                    </div>
+                </div>
+                <div class="panel-grid">
+                    <div class="admin-card">
+                        <h3>Add New User</h3>
+                        <form method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="add_user">
+                            <div class="form-grid">
+                                <div class="form-field"><label class="field-label">Username</label><input class="admin-input" type="text" name="username" required></div>
+                                <div class="form-field"><label class="field-label">Email</label><input class="admin-input" type="email" name="email" required></div>
+                                <div class="form-field"><label class="field-label">Role</label><select class="admin-select" name="role" required><option value="user">User</option><option value="contractor">Contractor</option><option value="organization">Organization</option></select></div>
+                                <div class="form-field"><label class="field-label">Password</label><input class="admin-input" type="password" name="password" required></div>
+                            </div>
+                            <div style="margin-top:14px;"><button class="admin-btn" type="submit"><i class="fas fa-user-plus"></i> Add User</button></div>
+                        </form>
+                    </div>
+                    <div class="admin-card">
+                        <h3>Platform Segments</h3>
+                        <div class="split-list">
+                            <div class="list-item"><div><div class="list-title">Active Users</div><div class="list-meta">Allowed to sign in</div></div><span class="status-pill">{{ active_users }}</span></div>
+                            <div class="list-item"><div><div class="list-title">Suspended Users</div><div class="list-meta">Login disabled via admin</div></div><span class="status-pill danger">{{ suspended_users }}</span></div>
+                            <div class="list-item" id="contractors"><div><div class="list-title">Contractors</div><div class="list-meta">Bid-capable profiles</div></div><span class="status-pill">{{ total_contractors }}</span></div>
+                            <div class="list-item" id="organizations"><div><div class="list-title">Organizations</div><div class="list-meta">Tender publishing accounts</div></div><span class="status-pill">{{ total_orgs }}</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-card" style="margin-top:16px;">
+                    <h3>Registered Users & Profiles</h3>
+                    <div class="table-wrap">
+                        <table class="admin-table" id="usersTable">
+                            <thead><tr><th>User</th><th>Role</th><th>Email</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+                            <tbody>
+                            {% for profile in profiles %}
+                                <tr>
+                                    <td><strong>{{ profile.user.username }}</strong><div class="list-meta">{{ profile.full_name|default:profile.name|default:profile.org_name|default:"No display name" }}</div></td>
+                                    <td>{{ profile.role|title }}</td>
+                                    <td>{{ profile.email }}</td>
+                                    <td>{% if profile.user.is_active %}<span class="status-pill">Active</span>{% else %}<span class="status-pill danger">Suspended</span>{% endif %}</td>
+                                    <td>{{ profile.user.date_joined|date:"d M Y" }}</td>
+                                    <td>
+                                        <details class="action-panel">
+                                            <summary class="admin-btn-secondary"><i class="fas fa-eye"></i> View</summary>
+                                            <div class="inline-action-card">
+                                                <div class="list-title">{{ profile.user.username }}</div>
+                                                <div class="list-meta">Phone: {{ profile.phone|default:"Not added" }}</div>
+                                                <div class="list-meta">Skills: {{ profile.skills|truncatechars:120|default:"Not added" }}</div>
+                                                <div class="list-meta">Address: {{ profile.address|truncatechars:120|default:"Not added" }}</div>
+                                            </div>
+                                        </details>
+                                        <details class="action-panel">
+                                            <summary class="admin-btn-secondary"><i class="fas fa-pen"></i> Edit</summary>
+                                            <div class="inline-action-card">
+                                                <form method="POST">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="action" value="update_user">
+                                                    <input type="hidden" name="user_id" value="{{ profile.user.id }}">
+                                                    <div class="form-grid">
+                                                        <div><label class="field-label">Username</label><input class="admin-input" name="username" value="{{ profile.user.username }}" required></div>
+                                                        <div><label class="field-label">Email</label><input class="admin-input" name="email" type="email" value="{{ profile.email }}"></div>
+                                                        <div><label class="field-label">Role</label><select class="admin-select" name="role"><option value="user" {% if profile.role == 'user' %}selected{% endif %}>User</option><option value="contractor" {% if profile.role == 'contractor' %}selected{% endif %}>Contractor</option><option value="organization" {% if profile.role == 'organization' %}selected{% endif %}>Organization</option></select></div>
+                                                        <div><label class="field-label">Phone</label><input class="admin-input" name="phone" value="{{ profile.phone }}"></div>
+                                                        <label style="display:flex; gap:8px; align-items:center;"><input type="checkbox" name="is_active" {% if profile.user.is_active %}checked{% endif %}> Active</label>
+                                                    </div>
+                                                    <div style="margin-top:12px;"><button class="admin-btn" type="submit">Save Changes</button></div>
+                                                </form>
+                                            </div>
+                                        </details>
+                                        <form method="POST" style="display:inline;">{% csrf_token %}<input type="hidden" name="action" value="toggle_user_status"><input type="hidden" name="user_id" value="{{ profile.user.id }}"><button class="admin-btn-ghost" type="submit">{% if profile.user.is_active %}Suspend{% else %}Activate{% endif %}</button></form>
+                                        <details class="action-panel">
+                                            <summary class="admin-btn-secondary"><i class="fas fa-key"></i> Reset</summary>
+                                            <div class="inline-action-card">
+                                                <form method="POST">{% csrf_token %}<input type="hidden" name="action" value="reset_user_password"><input type="hidden" name="user_id" value="{{ profile.user.id }}"><label class="field-label">New Password</label><input class="admin-input" name="new_password" type="password" required><div style="margin-top:12px;"><button class="admin-btn" type="submit">Reset Password</button></div></form>
+                                            </div>
+                                        </details>
+                                        <details class="action-panel">
+                                            <summary class="admin-btn-secondary"><i class="fas fa-envelope"></i> Email</summary>
+                                            <div class="inline-action-card">
+                                                <form method="POST">{% csrf_token %}<input type="hidden" name="action" value="send_user_email"><input type="hidden" name="user_id" value="{{ profile.user.id }}"><label class="field-label">Subject</label><input class="admin-input" name="subject" required><label class="field-label">Message</label><textarea class="admin-textarea" name="body" rows="4" required></textarea><div style="margin-top:12px;"><button class="admin-btn" type="submit">Send Email</button></div></form>
+                                            </div>
+                                        </details>
+                                        <form method="POST" style="display:inline;" onsubmit="return confirm('Delete this user and related profile?');">{% csrf_token %}<input type="hidden" name="action" value="delete_user"><input type="hidden" name="user_id" value="{{ profile.user.id }}"><button class="admin-btn-danger" type="submit">Delete</button></form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section-block" id="tenders">
+                <div class="section-heading"><div><h2>Tender Management</h2><p class="section-copy">View, edit, delete, approve, reject, extend deadline, and mark featured.</p></div></div>
+                <div class="admin-card">
+                    <div class="table-wrap">
+                        <table class="admin-table" id="tendersTable">
+                            <thead><tr><th>ID</th><th>Tender</th><th>Budget</th><th>Deadline</th><th>Status</th><th>Bids</th><th>Payment</th><th>Actions</th></tr></thead>
+                            <tbody>
+                            {% for tender in all_tenders %}
+                                <tr>
+                                    <td>#{{ tender.id }}</td>
+                                    <td><strong>{{ tender.title }}</strong><div class="list-meta">{{ tender.category }} · {{ tender.location|default:"No location" }} · Org: {{ tender.user.username|default:"Unknown" }}</div></td>
+                                    <td>Rs. {{ tender.budget }}</td>
+                                    <td>{{ tender.deadline }}</td>
+                                    <td>{% if tender.status == 'Active' %}<span class="status-pill">Active</span>{% elif tender.status == 'Closed' %}<span class="status-pill warning">Closed</span>{% else %}<span class="status-pill danger">{{ tender.status }}</span>{% endif %}</td>
+                                    <td>{{ tender.bid_set.count }}</td>
+                                    <td>{% if tender.latest_payment.payment_status == "SUCCESS" %}<span class="status-pill">Paid</span>{% else %}<span class="status-pill warning">Pending</span>{% endif %}</td>
+                                    <td>
+                                        <details class="action-panel"><summary class="admin-btn-secondary"><i class="fas fa-eye"></i> View</summary><div class="inline-action-card"><div class="list-title">{{ tender.title }}</div><div class="list-meta">{{ tender.description|truncatechars:260 }}</div><div class="list-meta">Razorpay order: {{ tender.latest_payment.razorpay_order_id|default:"Not created" }}</div></div></details>
+                                        <details class="action-panel"><summary class="admin-btn-secondary"><i class="fas fa-pen"></i> Edit</summary><div class="inline-action-card"><form method="POST">{% csrf_token %}<input type="hidden" name="action" value="update_tender"><input type="hidden" name="tender_id" value="{{ tender.id }}"><div class="form-grid"><div class="form-field full"><label class="field-label">Title</label><input class="admin-input" name="title" value="{{ tender.title }}"></div><div><label class="field-label">Budget</label><input class="admin-input" name="budget" type="number" value="{{ tender.budget }}"></div><div><label class="field-label">Deadline</label><input class="admin-input" name="deadline" type="date" value="{{ tender.deadline|date:'Y-m-d' }}"></div><div><label class="field-label">Status</label><input class="admin-input" name="status" value="{{ tender.status }}"></div><div><label class="field-label">Category</label><select class="admin-select" name="category"><option value="IT" {% if tender.category == 'IT' %}selected{% endif %}>IT</option><option value="Construction" {% if tender.category == 'Construction' %}selected{% endif %}>Construction</option><option value="Electrical" {% if tender.category == 'Electrical' %}selected{% endif %}>Electrical</option><option value="Services" {% if tender.category == 'Services' %}selected{% endif %}>Services</option><option value="Others" {% if tender.category == 'Others' %}selected{% endif %}>Others</option></select></div><div class="form-field full"><label class="field-label">Location</label><input class="admin-input" name="location" value="{{ tender.location }}"></div></div><div style="margin-top:12px;"><button class="admin-btn" type="submit">Save Tender</button></div></form></div></details>
+                                        <form method="POST" style="display:inline;">{% csrf_token %}<input type="hidden" name="action" value="set_tender_status"><input type="hidden" name="tender_id" value="{{ tender.id }}"><input type="hidden" name="status" value="Active"><button class="admin-btn-ghost" type="submit"><i class="fas fa-check"></i> Approve</button></form>
+                                        <form method="POST" style="display:inline;">{% csrf_token %}<input type="hidden" name="action" value="set_tender_status"><input type="hidden" name="tender_id" value="{{ tender.id }}"><input type="hidden" name="status" value="Rejected"><button class="admin-btn-ghost" type="submit"><i class="fas fa-xmark"></i> Reject</button></form>
+                                        <details class="action-panel"><summary class="admin-btn-secondary"><i class="fas fa-calendar-plus"></i> Extend</summary><div class="inline-action-card"><form method="POST">{% csrf_token %}<input type="hidden" name="action" value="extend_deadline"><input type="hidden" name="tender_id" value="{{ tender.id }}"><label class="field-label">New Deadline</label><input class="admin-input" type="date" name="deadline" required><div style="margin-top:12px;"><button class="admin-btn" type="submit">Extend Deadline</button></div></form></div></details>
+                                        <form method="POST" style="display:inline;">{% csrf_token %}<input type="hidden" name="action" value="mark_featured"><button class="admin-btn-ghost" type="submit"><i class="fas fa-star"></i> Feature</button></form>
+                                        <form method="POST" style="display:inline;" onsubmit="return confirm('Delete this tender?');">{% csrf_token %}<input type="hidden" name="action" value="delete_tender_admin"><input type="hidden" name="tender_id" value="{{ tender.id }}"><button class="admin-btn-danger" type="submit"><i class="fas fa-trash"></i> Delete</button></form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section-block" id="bids">
+                <div class="section-heading"><div><h2>Bid Operations</h2><p class="section-copy">Monitor contractor proposal flow and tender competition.</p></div></div>
+                <div class="admin-card">
+                    <div class="table-wrap">
+                        <table class="admin-table"><thead><tr><th>Contractor</th><th>Tender</th><th>Amount</th><th>Proposal</th></tr></thead><tbody>{% for bid in bids %}<tr><td>{{ bid.contractor_name }}</td><td>{{ bid.tender.title }}</td><td>Rs. {{ bid.amount }}</td><td>{{ bid.proposal|truncatechars:130 }}</td></tr>{% empty %}<tr><td colspan="4">No bids submitted yet.</td></tr>{% endfor %}</tbody></table>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section-block" id="payments">
+                <div class="section-heading"><div><h2>Payment Center</h2><p class="section-copy">Revenue analytics, payment logs, failed payments, and completed payments.</p></div></div>
+                <div class="metric-grid" style="grid-template-columns:repeat(4,minmax(170px,1fr)); margin-bottom:16px;">
+                    <div class="metric-card" style="--tone:#22c55e;"><div class="metric-label">Completed</div><div class="metric-value">{{ completed_payments }}</div><div class="metric-note">Rs. {{ revenue_generated }}</div></div>
+                    <div class="metric-card" style="--tone:#f59e0b;"><div class="metric-label">Pending</div><div class="metric-value">{{ pending_payments }}</div><div class="metric-note">Awaiting payment</div></div>
+                    <div class="metric-card" style="--tone:#ef4444;"><div class="metric-label">Failed</div><div class="metric-value">{{ failed_payments }}</div><div class="metric-note">Gateway or validation failures</div></div>
+                    <div class="metric-card" style="--tone:#3b82f6;"><div class="metric-label">Fee Model</div><div class="metric-value">Rs. 150</div><div class="metric-note">Per tender listing</div></div>
+                </div>
+                <div class="admin-card">
+                    <div class="table-wrap"><table class="admin-table"><thead><tr><th>Tender</th><th>Order ID</th><th>Payment ID</th><th>Method</th><th>Date</th><th>Status</th></tr></thead><tbody>{% for payment in payment_logs %}<tr><td>{{ payment.tender.title }}</td><td>{{ payment.razorpay_order_id|default:"-" }}</td><td>{{ payment.razorpay_payment_id|default:"-" }}</td><td>{{ payment.payment_method|default:"-" }}</td><td>{{ payment.payment_date|date:"d M Y H:i"|default:"-" }}</td><td>{% if payment.payment_status == "SUCCESS" %}<span class="status-pill">Completed</span>{% else %}<span class="status-pill warning">Pending</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="6">No payment logs yet.</td></tr>{% endfor %}</tbody></table></div>
+                </div>
+            </section>
+
+            <section class="section-block" id="notifications">
+                <div class="section-heading"><div><h2>Notification Center</h2><p class="section-copy">Tender alerts, user alerts, payment alerts, and system alerts.</p></div></div>
+                <div class="admin-card">
+                    <div class="table-wrap"><table class="admin-table"><thead><tr><th>Type</th><th>Subject</th><th>Recipient</th><th>Status</th><th>Sent</th><th>Error</th></tr></thead><tbody>{% for notification in notifications %}<tr><td>{{ notification.notification_type }}</td><td>{{ notification.subject }}</td><td>{{ notification.recipient }}</td><td>{% if notification.delivery_status == 'Sent' %}<span class="status-pill">Sent</span>{% else %}<span class="status-pill danger">{{ notification.delivery_status }}</span>{% endif %}</td><td>{{ notification.sent_date|date:"d M Y H:i" }}</td><td>{{ notification.error_message|truncatechars:80|default:"-" }}</td></tr>{% empty %}<tr><td colspan="6">No notification history yet.</td></tr>{% endfor %}</tbody></table></div>
+                </div>
+            </section>
+
+            <section class="section-block" id="email-center">
+                <div class="section-heading"><div><h2>Email Center</h2><p class="section-copy">Templates, logs, failed emails, and notification campaigns.</p></div></div>
+                <div class="panel-grid">
+                    <div class="admin-card">
+                        <h3>Email Templates</h3>
+                        <div class="split-list">
+                            <div class="list-item"><div><div class="list-title">Welcome Email</div><div class="list-meta">Registration onboarding</div></div><span class="status-pill">Active</span></div>
+                            <div class="list-item"><div><div class="list-title">Tender Created</div><div class="list-meta">Contractor tender alerts</div></div><span class="status-pill">Active</span></div>
+                            <div class="list-item"><div><div class="list-title">Bid Accepted / Rejected</div><div class="list-meta">Award lifecycle</div></div><span class="status-pill">Active</span></div>
+                            <div class="list-item"><div><div class="list-title">Password Reset</div><div class="list-meta">OTP and confirmation</div></div><span class="status-pill">Active</span></div>
+                        </div>
+                    </div>
+                    <div class="admin-card">
+                        <h3>Campaign Console</h3>
+                        <p class="section-copy" style="margin-bottom:12px;">Send individual emails from each user row. Bulk campaigns can reuse notification preferences already stored on contractor profiles.</p>
+                        <div class="split-list">
+                            <div class="list-item"><div><div class="list-title">Email Logs</div><div class="list-meta">{{ notifications|length }} recent notifications loaded</div></div><span class="status-pill">Live</span></div>
+                            <div class="list-item"><div><div class="list-title">Failed Emails</div><div class="list-meta">Tracked by delivery status and error message</div></div><span class="status-pill warning">Audited</span></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section-block" id="reports">
+                <div class="section-heading"><div><h2>Reports</h2><p class="section-copy">Export PDF, export Excel, revenue reports, and tender reports.</p></div></div>
+                <div class="monitor-grid">
+                    <div class="monitor-card"><div class="metric-label">Revenue Report</div><div class="metric-value">Rs. {{ revenue_generated }}</div><button class="admin-btn-secondary" type="button" onclick="exportAdminCSV()">Export Excel</button></div>
+                    <div class="monitor-card"><div class="metric-label">Tender Report</div><div class="metric-value">{{ total_tenders }}</div><button class="admin-btn-secondary" type="button" onclick="exportAdminCSV()">Export Excel</button></div>
+                    <div class="monitor-card"><div class="metric-label">PDF Snapshot</div><div class="metric-value">Print</div><button class="admin-btn-secondary" type="button" onclick="window.print()">Export PDF</button></div>
+                    <div class="monitor-card"><div class="metric-label">Compliance</div><div class="metric-value">Live</div><div class="list-meta">Uses current database state</div></div>
+                </div>
+            </section>
+
+            <section class="section-block" id="settings">
+                <div class="section-heading"><div><h2>System Settings & Monitoring</h2><p class="section-copy">Database health, storage usage, active users, and online user indicators.</p></div></div>
+                <div class="monitor-grid">
+                    <div class="monitor-card"><div class="metric-label">Database Health</div><div class="metric-value">Online</div><div class="progress"><span style="width:99%;"></span></div></div>
+                    <div class="monitor-card"><div class="metric-label">Storage Usage</div><div class="metric-value">{{ storage_mb }} MB</div><div class="progress"><span style="width:18%;"></span></div></div>
+                    <div class="monitor-card"><div class="metric-label">Active Users</div><div class="metric-value">{{ active_users }}</div><div class="progress"><span style="width:72%;"></span></div></div>
+                    <div class="monitor-card"><div class="metric-label">Online Users</div><div class="metric-value">Session</div><div class="list-meta">Live online tracking requires session telemetry.</div></div>
+                </div>
+            </section>
+
+            <section class="section-block" id="activity">
+                <div class="section-heading"><div><h2>Activity Logs</h2><p class="section-copy">User actions, admin actions, tender actions, and payment actions.</p></div></div>
+                <div class="admin-card">
+                    <div class="split-list">
+                        {% for item in activity_logs %}
+                        <div class="list-item"><div><div class="list-title">{{ item.title }}</div><div class="list-meta">{{ item.type }} · {{ item.date|date:"d M Y H:i" }}</div></div><span class="status-pill {% if item.status == 'Suspended' or item.status == 'Rejected' %}danger{% elif item.status == 'Pending' or item.status == 'Closed' %}warning{% endif %}">{{ item.status }}</span></div>
+                        {% empty %}
+                        <div class="list-item"><div class="list-title">No activity available</div></div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const adminRoot = document.querySelector('.premium-admin');
+    const adminThemeToggle = document.getElementById('adminThemeToggle');
+    const adminThemeLabel = document.getElementById('adminThemeLabel');
+
+    function setAdminTheme(theme) {
+        adminRoot.setAttribute('data-admin-theme', theme);
+        localStorage.setItem('smartTenderAdminTheme', theme);
+        const isLight = theme === 'light';
+        if (adminThemeLabel) adminThemeLabel.textContent = isLight ? 'Light Theme' : 'Dark Blue';
+        if (adminThemeToggle) {
+            const icon = adminThemeToggle.querySelector('i');
+            if (icon) icon.className = isLight ? 'fas fa-sun' : 'fas fa-moon';
+        }
+    }
+
+    setAdminTheme(localStorage.getItem('smartTenderAdminTheme') || 'dark');
+    if (adminThemeToggle) {
+        adminThemeToggle.addEventListener('click', () => {
+            const nextTheme = adminRoot.getAttribute('data-admin-theme') === 'light' ? 'dark' : 'light';
+            setAdminTheme(nextTheme);
+        });
+    }
+
+    const chartData = JSON.parse(document.getElementById('admin-chart-data').textContent);
+    const isAdminLight = adminRoot.getAttribute('data-admin-theme') === 'light';
+    const axisColor = isAdminLight ? '#475569' : '#94a3b8';
+    const gridColor = isAdminLight ? 'rgba(15,23,42,0.08)' : 'rgba(148,163,184,0.08)';
+    const chartDefaults = {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+            x: { ticks: { color: axisColor }, grid: { color: gridColor } },
+            y: { ticks: { color: axisColor }, grid: { color: gridColor } }
+        }
+    };
+
+    function makeGradient(ctx, colorA, colorB) {
+        const gradient = ctx.createLinearGradient(0, 0, 0, 260);
+        gradient.addColorStop(0, colorA);
+        gradient.addColorStop(1, colorB);
+        return gradient;
+    }
+
+    function renderLineChart(id, labels, data, color) {
+        const canvas = document.getElementById(id);
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: { labels, datasets: [{ data, borderColor: color, backgroundColor: makeGradient(ctx, color.replace('1)', '0.28)'), color.replace('1)', '0.02)')), fill: true, tension: 0.42, pointRadius: 3 }] },
+            options: chartDefaults
+        });
+    }
+
+    function renderBarChart(id, labels, data) {
+        const canvas = document.getElementById(id);
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: { labels, datasets: [{ data, backgroundColor: makeGradient(ctx, 'rgba(34,211,238,0.85)', 'rgba(59,130,246,0.22)'), borderRadius: 8 }] },
+            options: chartDefaults
+        });
+    }
+
+    renderLineChart('tenderGrowthChart', chartData.tender_labels, chartData.tender_counts, 'rgba(34,211,238,1)');
+    renderBarChart('bidActivityChart', chartData.bid_labels, chartData.bid_counts);
+    renderLineChart('revenueChart', chartData.revenue_labels, chartData.revenue_counts, 'rgba(34,197,94,1)');
+    renderLineChart('userChart', chartData.user_labels, chartData.user_counts, 'rgba(139,92,246,1)');
+
+    document.querySelectorAll('.counter').forEach(counter => {
+        const target = Number(counter.dataset.target || 0);
+        const duration = 900;
+        const start = performance.now();
+        function tick(now) {
+            const progress = Math.min((now - start) / duration, 1);
+            counter.textContent = Math.round(target * progress).toLocaleString('en-IN');
+            if (progress < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+    });
+
+    document.querySelectorAll('.admin-nav-link').forEach(link => {
+        link.addEventListener('click', () => {
+            document.querySelectorAll('.admin-nav-link').forEach(item => item.classList.remove('active'));
+            link.classList.add('active');
+        });
+    });
+
+    function tableToCSV(table) {
+        return Array.from(table.querySelectorAll('tr')).map(row =>
+            Array.from(row.children).map(cell => `"${cell.innerText.replaceAll('"', '""').trim()}"`).join(',')
+        ).join('\n');
+    }
+
+    function exportAdminCSV() {
+        const sections = [
+            'Users\\n' + tableToCSV(document.getElementById('usersTable')),
+            'Tenders\\n' + tableToCSV(document.getElementById('tendersTable'))
+        ];
+        const blob = new Blob([sections.join('\\n\\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'smarttender-admin-report.csv';
+        link.click();
+        URL.revokeObjectURL(url);
+    }
+</script>
+</body>
+</html>

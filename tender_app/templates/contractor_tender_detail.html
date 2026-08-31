@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div style="max-width: 900px; margin: 0 auto;">
+    <!-- Breadcrumbs -->
+    <div style="margin-bottom: 30px;">
+        <a href="/tenders" style="color: rgba(255,255,255,0.4); text-decoration: none; font-size: 0.9rem;">Tenders</a>
+        <span style="color: rgba(255,255,255,0.2); margin: 0 10px;">/</span>
+        <span style="color: var(--primary); font-size: 0.9rem;">Tender Details</span>
+    </div>
+
+    <!-- Main Header Card -->
+    <div style="background: var(--glass); border: 1px solid var(--glass-border); padding: 40px; border-radius: 32px; margin-bottom: 30px; position: relative; overflow: hidden;">
+        <div style="position: relative; z-index: 2;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+                <h1 style="font-size: 2.5rem; font-weight: 700; line-height: 1.2;">{{ tender.title }}</h1>
+                <div style="text-align: right;">
+                    {% if tender.status == 'Closed' %}
+                    <span style="background: rgba(255, 159, 67, 0.1); color: #ff9f43; padding: 6px 15px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; text-transform: uppercase;">Closed</span>
+                    {% elif tender.deadline < today %}
+                    <span style="background: rgba(255, 71, 87, 0.1); color: #ff4757; padding: 6px 15px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; text-transform: uppercase;">Expired</span>
+                    {% else %}
+                    <span style="background: rgba(46, 213, 115, 0.1); color: #2ed573; padding: 6px 15px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; text-transform: uppercase;">Active</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 40px; margin-bottom: 30px; flex-wrap: wrap;">
+                <div>
+                    <div style="color: rgba(255,255,255,0.4); font-size: 0.85rem; margin-bottom: 5px;">Estimated Budget</div>
+                    <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">₹{{ tender.budget }}</div>
+                </div>
+                <div>
+                    <div style="color: rgba(255,255,255,0.4); font-size: 0.85rem; margin-bottom: 5px;">Category</div>
+                    <div style="font-size: 1.2rem; font-weight: 600; color: #a855f7;">{{ tender.category|default:"Others" }}</div>
+                </div>
+                <div>
+                    <div style="color: rgba(255,255,255,0.4); font-size: 0.85rem; margin-bottom: 5px;">Submission Deadline</div>
+                    <div style="font-size: 1.2rem; font-weight: 600;">{{ tender.deadline }}</div>
+                </div>
+                <div>
+                    <div style="color: rgba(255,255,255,0.4); font-size: 0.85rem; margin-bottom: 5px;">Total Bids</div>
+                    <div style="font-size: 1.2rem; font-weight: 600;">{{ bid_count }} Bids</div>
+                </div>
+            </div>
+
+            <div style="padding: 20px; background: rgba(255,255,255,0.03); border-radius: 16px; display: flex; align-items: center; gap: 15px;">
+                <div style="width: 40px; height: 40px; background: rgba(0, 210, 255, 0.1); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">🏢</div>
+                <div>
+                    <div style="color: rgba(255,255,255,0.4); font-size: 0.75rem;">Posted By</div>
+                    <div style="font-weight: 600;">{{ tender.user.username|default:"Organization" }}</div>
+                </div>
+                <div>
+                    <div style="color: rgba(255,255,255,0.4); font-size: 0.75rem;">State</div>
+                    <div style="font-weight: 600;">{{ tender.state|default:"N/A" }}</div>
+                </div>
+                <div style="margin-left: auto;">
+                    <div style="color: rgba(255,255,255,0.4); font-size: 0.75rem;">Location</div>
+                    <div style="font-weight: 600;">{{ tender.location|default:"Remote / Global" }}</div>
+                </div>
+            </div>
+            <div style="margin-top: 18px; color: rgba(255,255,255,0.65); font-size: 0.9rem;">
+                Published on {{ tender.published_at|date:"d M Y" }}
+            </div>
+        </div>
+        
+        <!-- Subtle background glow -->
+        <div style="position: absolute; top: -50px; right: -50px; width: 200px; height: 200px; background: radial-gradient(circle, rgba(0, 210, 255, 0.05) 0%, transparent 70%); z-index: 1;"></div>
+    </div>
+
+    <!-- Description Section -->
+    <div style="background: var(--glass); border: 1px solid var(--glass-border); padding: 40px; border-radius: 32px; margin-bottom: 30px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+            <h3 style="font-size: 1.4rem; font-weight: 700; margin: 0;">Project Description</h3>
+            {% if tender.document %}
+            <a href="{{ tender.document.url }}" target="_blank" class="btn" style="background: rgba(0, 210, 255, 0.1); border: 1px solid var(--primary); color: var(--primary); padding: 8px 20px; border-radius: 50px; text-decoration: none; font-size: 0.9rem; font-weight: 600; display: inline-flex; align-items: center; gap: 8px;">
+                <i class="fas fa-file-pdf"></i> Download PDF Document
+            </a>
+            {% endif %}
+        </div>
+        <div style="color: rgba(255,255,255,0.7); line-height: 1.8; white-space: pre-wrap; font-size: 1.05rem;">
+            {{ tender.description }}
+        </div>
+    </div>
+
+    <!-- Winner Section (If Closed) -->
+    {% if tender.status == 'Closed' and tender.winner_detail.contractor_profile %}
+    <div style="background: rgba(46, 213, 115, 0.05); border: 1px solid rgba(46, 213, 115, 0.2); padding: 30px; border-radius: 32px; margin-bottom: 30px;">
+        <h3 style="font-size: 1.4rem; font-weight: 700; color: #2ed573; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+            <span>🏆 Project Winner</span>
+        </h3>
+        <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
+            <div style="width: 60px; height: 60px; background: rgba(46, 213, 115, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">👤</div>
+            <div style="flex-grow: 1;">
+                <div style="font-size: 1.2rem; font-weight: 700;">{{ tender.winner_detail.contractor_profile.name|default:tender.winner_detail.contractor_profile.user.username }}</div>
+                <div style="color: rgba(255,255,255,0.6); font-size: 0.9rem;">{{ tender.winner_detail.contractor_profile.experience|default:"0" }} Years of Experience</div>
+            </div>
+            <div style="min-width: 200px;">
+                <div style="color: rgba(255,255,255,0.4); font-size: 0.75rem; margin-bottom: 5px;">Core Skills</div>
+                <div style="font-size: 0.9rem; color: #fff;">{{ tender.winner_detail.contractor_profile.skills|default:"Not specified" }}</div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Action Section -->
+    <div style="text-align: center; padding: 40px; background: rgba(0, 210, 255, 0.05); border: 1px dashed rgba(0, 210, 255, 0.2); border-radius: 32px;">
+        {% if tender.status == 'Closed' %}
+             <div style="margin-bottom: 20px;">
+                <h3 style="font-size: 1.5rem; font-weight: 700; color: #ff9f43; margin-bottom: 10px;">Bidding Closed</h3>
+                <p style="color: rgba(255,255,255,0.5);">The organization has already selected a winner for this project.</p>
+            </div>
+        {% elif tender.deadline < today %}
+            <div style="margin-bottom: 20px;">
+                <h3 style="font-size: 1.5rem; font-weight: 700; color: #ff4757; margin-bottom: 10px;">Tender Expired</h3>
+                <p style="color: rgba(255,255,255,0.5);">This tender is no longer accepting new bids as the deadline has passed.</p>
+            </div>
+            <a href="/tenders" style="display: inline-block; padding: 15px 40px; background: var(--glass); border: 1px solid var(--glass-border); color: #fff; text-decoration: none; border-radius: 50px; font-weight: 600;">Browse Other Tenders</a>
+        {% elif not request.user.is_authenticated %}
+            <div style="margin-bottom: 25px;">
+                <h3 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 10px;">Place your bid</h3>
+                <p style="color: rgba(255,255,255,0.5);">Please login to place a bid on this tender.</p>
+            </div>
+            <a href="{% url 'login' %}?next={{ request.path }}" style="display: inline-block; padding: 18px 50px; background: var(--primary); color: #000; text-decoration: none; border-radius: 50px; font-weight: 700; font-size: 1.1rem; transition: all 0.3s ease;">Login to Place Bid</a>
+        {% else %}
+            {% if request.user.profile.role == 'contractor' %}
+                {% if has_bid %}
+                    <div style="margin-bottom: 20px;">
+                        <span style="font-size: 1.2rem; font-weight: 600; color: #2ed573;">✓ You have already submitted a bid.</span>
+                    </div>
+                    <a href="{% url 'my_bids' %}" style="display: inline-block; padding: 15px 40px; background: var(--glass); border: 1px solid var(--glass-border); color: #fff; text-decoration: none; border-radius: 50px; font-weight: 600; transition: all 0.3s ease;">View My Bids</a>
+                {% else %}
+                    <div style="margin-bottom: 25px;">
+                        <h3 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 10px;">Ready to work on this?</h3>
+                        <p style="color: rgba(255,255,255,0.5);">Submit your best proposal and competitive budget.</p>
+                    </div>
+                    <a href="{% url 'submit_bid' tender.id %}" style="display: inline-block; padding: 18px 50px; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; text-decoration: none; border-radius: 50px; font-weight: 700; font-size: 1.1rem; box-shadow: 0 10px 30px rgba(0, 210, 255, 0.3);">Submit Bid Now</a>
+                {% endif %}
+            {% else %}
+                <div style="margin-bottom: 20px;">
+                    <span style="color: rgba(255,255,255,0.6);">Only contractors can place bids on tenders.</span>
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <div style="text-align: center; margin-top: 40px;">
+        <a href="/tenders" style="color: rgba(255,255,255,0.4); text-decoration: none; font-size: 0.95rem;">&larr; Back to Listings</a>
+    </div>
+</div>
+
+{% endblock %}

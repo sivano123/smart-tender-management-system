@@ -1,0 +1,1144 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    :root {
+        --ba-blue: #006cff;
+        --ba-blue-dark: #0058d8;
+        --ba-cyan: #18d0a5;
+        --ba-sky: #4d86ee;
+        --ba-ink: #08295c;
+        --ba-muted: #536b91;
+        --ba-line: #dce6f3;
+        --ba-soft: #f2f6fc;
+        --ba-chip: #edf4fb;
+        --ba-shadow: 0 1px 4px rgba(8, 41, 92, 0.12);
+    }
+
+    body {
+        background: #eef4fb !important;
+        color: var(--ba-ink) !important;
+    }
+
+    body::before,
+    .bg-waves,
+    .bg-glow-blobs {
+        display: none !important;
+    }
+
+    .container {
+        width: 100% !important;
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .site-footer {
+        margin-top: 0 !important;
+    }
+
+    .tenders-page {
+        min-height: 100vh;
+        padding-top: calc(var(--nav-height) + 24px);
+        background: #eef4fb;
+        color: var(--ba-ink);
+    }
+
+    .tender-tabs {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        min-height: 50px;
+        padding: 0 22px;
+        background: #fff;
+        border-bottom: 1px solid var(--ba-line);
+        overflow-x: auto;
+    }
+
+    .tender-tab {
+        position: relative;
+        height: 50px;
+        display: inline-flex;
+        align-items: center;
+        white-space: nowrap;
+        color: #536b91;
+        text-decoration: none;
+        font-weight: 800;
+    }
+
+    .tender-tab.active {
+        color: var(--ba-blue);
+    }
+
+    .tender-tab.active::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -1px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--ba-cyan), var(--ba-blue));
+    }
+
+    .filter-strip {
+        position: sticky;
+        top: calc(var(--nav-height) + 24px);
+        z-index: 50;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 14px 22px;
+        background: #fff;
+        border-bottom: 1px solid var(--ba-line);
+        box-shadow: 0 2px 8px rgba(8, 41, 92, 0.06);
+        overflow-x: auto;
+    }
+
+    .filter-form {
+        display: contents;
+    }
+
+    .mobile-search {
+        display: none;
+    }
+
+    .filter-field {
+        position: relative;
+        flex: 0 0 auto;
+    }
+
+    .filter-field label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+
+    .filter-field select,
+    .filter-field input {
+        height: 42px;
+        min-width: 116px;
+        border: 1.5px solid var(--ba-blue);
+        border-radius: 8px;
+        padding: 0 34px 0 12px;
+        background: #fff;
+        color: var(--ba-blue);
+        font: inherit;
+        font-weight: 700;
+        outline: none;
+        box-shadow: none;
+    }
+
+    .mobile-search input {
+        min-width: 280px;
+        color: #223b61;
+        border-color: #c9d8eb;
+    }
+
+    .filter-field select:focus,
+    .filter-field input:focus {
+        box-shadow: 0 0 0 3px rgba(0, 108, 255, 0.12);
+    }
+
+    .filter-actions {
+        display: flex;
+        gap: 12px;
+        flex: 0 0 auto;
+    }
+
+    .filter-button,
+    .reset-button,
+    .save-filter-button {
+        height: 42px;
+        border-radius: 7px;
+        padding: 0 18px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font: inherit;
+        font-weight: 800;
+        text-decoration: none;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .filter-button,
+    .save-filter-button {
+        border: 1px solid var(--ba-blue);
+        color: #fff;
+        background: var(--ba-blue);
+        box-shadow: 0 5px 12px rgba(0, 108, 255, 0.18);
+    }
+
+    .reset-button {
+        border: 1.5px solid var(--ba-blue);
+        color: var(--ba-blue);
+        background: #fff;
+    }
+
+    .page-shell {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 300px;
+        gap: 0;
+        align-items: start;
+    }
+
+    .listing-column {
+        min-width: 0;
+        padding: 0 0 24px;
+    }
+
+    .side-panel {
+        position: sticky;
+        top: calc(var(--nav-height) + 94px);
+        min-height: calc(100vh - var(--nav-height) - 94px);
+        background: #eaf1fa;
+        border-left: 1px solid #d7e3f1;
+        padding: 18px;
+    }
+
+    .side-box {
+        background: #fff;
+        border: 1px solid #dce6f3;
+        border-radius: 8px;
+        padding: 16px;
+        box-shadow: var(--ba-shadow);
+    }
+
+    .side-box + .side-box {
+        margin-top: 14px;
+    }
+
+    .side-box h3 {
+        color: var(--ba-ink) !important;
+        font-size: 1rem;
+        margin: 0 0 10px;
+    }
+
+    .side-box p,
+    .side-box a,
+    .side-box span {
+        color: var(--ba-muted) !important;
+        font-size: 0.9rem;
+        line-height: 1.45;
+    }
+
+    .quick-filters {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .quick-filter-chip {
+        display: inline-flex;
+        align-items: center;
+        min-height: 32px;
+        border-radius: 999px;
+        padding: 5px 11px;
+        text-decoration: none;
+        color: var(--ba-blue);
+        background: #f3f8ff;
+        border: 1px solid #cfe0f5;
+        font-size: 0.86rem;
+        font-weight: 800;
+    }
+
+    .quick-filter-chip.active {
+        color: #fff;
+        background: var(--ba-blue);
+        border-color: var(--ba-blue);
+    }
+
+    .listing-section {
+        padding: 0 14px 14px;
+    }
+
+    .results-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 14px 18px;
+        background: #f8fbff;
+        border-bottom: 1px solid var(--ba-line);
+    }
+
+    .results-title {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 8px;
+    }
+
+    .results-title h1 {
+        color: var(--ba-ink) !important;
+        font-size: 1.05rem;
+        line-height: 1.2;
+        margin: 0;
+    }
+
+    .results-title span {
+        color: var(--ba-muted);
+        font-weight: 700;
+        font-size: 0.92rem;
+    }
+
+    .sort-control {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: var(--ba-muted);
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .sort-control select {
+        height: 36px;
+        border: 1px solid #c9d8eb;
+        border-radius: 7px;
+        padding: 0 10px;
+        color: var(--ba-ink);
+        background: #fff;
+        font: inherit;
+        font-weight: 700;
+    }
+
+    .listing-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding-top: 12px;
+    }
+
+    .listing-card {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 330px;
+        gap: 22px;
+        min-height: 210px;
+        background: #fff;
+        border: 1px solid #e0e8f2;
+        border-radius: 5px;
+        padding: 22px 18px 18px 20px;
+        box-shadow: var(--ba-shadow);
+        transition: box-shadow 0.16s ease, transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .listing-card:hover {
+        border-color: #bdd5f3;
+        box-shadow: 0 8px 24px rgba(8, 41, 92, 0.12);
+        transform: translateY(-1px);
+    }
+
+    .tender-main {
+        min-width: 0;
+    }
+
+    .tender-title-heading {
+        color: var(--ba-ink) !important;
+        font-size: 1.08rem;
+        line-height: 1.35;
+        font-weight: 800;
+        margin: 0 0 12px;
+    }
+
+    .card-tags {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .category-tag,
+    .industry-tag,
+    .ai-tag,
+    .status-pill {
+        min-height: 30px;
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: 4px 12px;
+        line-height: 1;
+        font-size: 0.86rem;
+        font-weight: 800;
+    }
+
+    .category-tag,
+    .industry-tag {
+        color: var(--ba-ink);
+        background: var(--ba-chip);
+    }
+
+    .category-tag svg {
+        width: 16px;
+        height: 16px;
+        margin-right: 6px;
+        flex: 0 0 auto;
+    }
+
+    .ai-tag {
+        position: relative;
+        color: #8a1dff;
+        background: #fff3f5;
+        border-radius: 0;
+        padding-left: 24px;
+        clip-path: polygon(10px 0, 100% 0, calc(100% - 11px) 50%, 100% 100%, 10px 100%, 0 50%);
+    }
+
+    .ai-tag::before {
+        content: "";
+        position: absolute;
+        left: 3px;
+        top: 5px;
+        width: 15px;
+        height: 20px;
+        background: linear-gradient(135deg, #006cff 0 35%, #943bff 35% 62%, #ff5144 62%);
+        clip-path: polygon(100% 0, 0 50%, 100% 100%, 62% 50%);
+    }
+
+    .status-pill.active {
+        color: #0b8c47;
+        background: #e7f9ef;
+    }
+
+    .status-pill.expired {
+        color: #d74b00;
+        background: #fff0e6;
+    }
+
+    .location-line,
+    .card-description {
+        color: #496994;
+        font-size: 0.95rem;
+        margin: 0 0 8px;
+        line-height: 1.5;
+    }
+
+    .location-line {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: #657c9e;
+    }
+
+    .location-line svg {
+        width: 16px;
+        height: 16px;
+        color: #38547c;
+        flex: 0 0 auto;
+    }
+
+    .tender-detail-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 42px;
+        margin-top: 12px;
+    }
+
+    .detail-block {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 135px;
+    }
+
+    .detail-label {
+        color: #526c93;
+        font-size: 0.9rem;
+    }
+
+    .detail-value {
+        color: var(--ba-ink);
+        font-size: 1.08rem;
+        font-weight: 900;
+    }
+
+    .detail-value.warning {
+        color: #f05a00;
+    }
+
+    .tender-actions {
+        display: flex;
+        align-items: flex-end;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    .action-btn {
+        height: 43px;
+        min-width: 158px;
+        border-radius: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        text-decoration: none;
+        font-weight: 900;
+        font-size: 0.98rem;
+        transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .action-btn svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .action-btn.secondary {
+        color: var(--ba-blue);
+        background: #fff;
+        border: 1.5px solid var(--ba-blue);
+    }
+
+    .action-btn.primary {
+        color: #fff;
+        background: var(--ba-blue);
+        border: 1.5px solid var(--ba-blue);
+        box-shadow: 0 5px 12px rgba(0, 108, 255, 0.18);
+    }
+
+    .action-btn:hover {
+        transform: translateY(-1px);
+    }
+
+    .empty-results {
+        background: #fff;
+        border: 1px solid #e0e8f2;
+        border-radius: 6px;
+        padding: 46px 20px;
+        text-align: center;
+        color: var(--ba-muted);
+        box-shadow: var(--ba-shadow);
+    }
+
+    .empty-results h3 {
+        color: var(--ba-ink) !important;
+        margin: 0 0 6px;
+    }
+
+    .stats-section,
+    .states-section,
+    .categories-section {
+        padding: 10px 14px 0;
+    }
+
+    .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 16px;
+        padding: 18px 4px 10px;
+    }
+
+    .kicker {
+        color: var(--ba-blue);
+        font-size: 0.76rem;
+        font-weight: 900;
+        text-transform: uppercase;
+    }
+
+    .section-heading h2 {
+        color: var(--ba-ink) !important;
+        font-size: 1.35rem;
+        line-height: 1.2;
+        margin: 2px 0 0;
+    }
+
+    .section-heading p {
+        color: var(--ba-muted);
+        margin: 0;
+        max-width: 540px;
+        font-size: 0.94rem;
+    }
+
+    .stats-grid,
+    .state-grid-compact,
+    .keyword-grid-compact {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .stat-card,
+    .state-card-compact,
+    .keyword-card-compact {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #fff;
+        border: 1px solid #e0e8f2;
+        border-radius: 6px;
+        padding: 14px;
+        box-shadow: var(--ba-shadow);
+        text-decoration: none;
+        color: var(--ba-ink);
+    }
+
+    .stat-icon-wrapper,
+    .state-icon-wrapper-compact,
+    .keyword-icon-compact {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        flex: 0 0 auto;
+        border-radius: 999px;
+        color: var(--ba-blue);
+        background: #eef6ff;
+        font-weight: 900;
+    }
+
+    .stat-icon-wrapper svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .stat-value {
+        color: var(--ba-ink);
+        font-size: 1.25rem;
+        font-weight: 900;
+    }
+
+    .stat-label,
+    .state-count-compact,
+    .keyword-info-compact span {
+        color: var(--ba-muted);
+        font-size: 0.86rem;
+    }
+
+    .state-info-compact,
+    .keyword-info-compact {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .state-info-compact strong,
+    .keyword-info-compact h3 {
+        color: var(--ba-ink) !important;
+        margin: 0;
+        font-size: 0.96rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .state-monument-icon {
+        width: 20px;
+        height: 16px;
+        border: 2px solid currentColor;
+        border-radius: 6px 6px 2px 2px;
+        position: relative;
+    }
+
+    .state-monument-icon::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: -2px;
+        width: 7px;
+        height: 9px;
+        transform: translateX(-50%);
+        border: 2px solid currentColor;
+        border-bottom: 0;
+        border-radius: 4px 4px 0 0;
+    }
+
+    .state-arrow,
+    .keyword-arrow {
+        margin-left: auto;
+        color: #8da3c0;
+    }
+
+    .state-arrow svg,
+    .keyword-arrow svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .back-top {
+        position: fixed;
+        right: 22px;
+        bottom: 26px;
+        z-index: 100;
+        width: 62px;
+        height: 62px;
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        background: linear-gradient(135deg, #18c5a2, #4d84ee);
+        border: 0;
+        box-shadow: 0 14px 30px rgba(20, 110, 200, 0.28);
+        cursor: pointer;
+    }
+
+    .back-top svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    body.light-mode .tenders-page h1,
+    body.light-mode .tenders-page h2,
+    body.light-mode .tenders-page h3,
+    body.light-mode .tenders-page p,
+    body.light-mode .tenders-page label {
+        color: inherit !important;
+    }
+
+    @media (max-width: 1180px) {
+        .page-shell {
+            grid-template-columns: 1fr;
+        }
+
+        .side-panel {
+            position: static;
+            min-height: 0;
+            border-left: 0;
+            border-top: 1px solid #d7e3f1;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .side-box + .side-box {
+            margin-top: 0;
+        }
+
+        .listing-card {
+            grid-template-columns: 1fr;
+        }
+
+        .tender-actions {
+            justify-content: flex-start;
+        }
+    }
+
+    @media (max-width: 920px) {
+        .filter-strip {
+            top: 0;
+            position: relative;
+            flex-wrap: wrap;
+            overflow: visible;
+        }
+
+        .mobile-search {
+            display: block;
+            flex-basis: 100%;
+        }
+
+        .mobile-search input {
+            width: 100%;
+        }
+
+        .stats-grid,
+        .state-grid-compact,
+        .keyword-grid-compact,
+        .side-panel {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 640px) {
+        .tender-tabs {
+            gap: 20px;
+            padding-inline: 14px;
+        }
+
+        .filter-strip,
+        .results-header,
+        .listing-section,
+        .stats-section,
+        .states-section,
+        .categories-section {
+            padding-inline: 10px;
+        }
+
+        .results-header,
+        .section-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .listing-card {
+            padding: 18px 14px;
+        }
+
+        .tender-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .action-btn {
+            width: 100%;
+        }
+
+        .stats-grid,
+        .state-grid-compact,
+        .keyword-grid-compact,
+        .side-panel {
+            grid-template-columns: 1fr;
+        }
+
+        .back-top {
+            width: 52px;
+            height: 52px;
+            right: 14px;
+            bottom: 16px;
+        }
+    }
+</style>
+
+<main class="tenders-page" id="top">
+    <div class="tender-tabs" role="navigation" aria-label="Tender sections">
+        <a href="/tenders" class="tender-tab active">Indian Tenders</a>
+        <a href="/results" class="tender-tab">Tender Results</a>
+        <a href="/tenders?quick=active" class="tender-tab">Active Tenders</a>
+        <a href="/tenders?quick=high_budget" class="tender-tab">High Value Tenders</a>
+    </div>
+
+    <section class="filter-strip" aria-label="Tender filters">
+        <form method="GET" class="filter-form" action="/tenders">
+            <div class="filter-field mobile-search">
+                <label for="filter-search-input">Search Tenders</label>
+                <input id="filter-search-input" type="text" name="search" value="{{ search_q }}" placeholder="Type keyword eg-road, software, services">
+            </div>
+
+            <div class="filter-field">
+                <label for="filter-category-select">Category</label>
+                <select id="filter-category-select" name="category" aria-label="Category filter">
+                    <option value="">Category</option>
+                    <option value="IT" {% if category_filter == 'IT' %}selected{% endif %}>IT</option>
+                    <option value="Construction" {% if category_filter == 'Construction' %}selected{% endif %}>Construction</option>
+                    <option value="Electrical" {% if category_filter == 'Electrical' %}selected{% endif %}>Electrical</option>
+                    <option value="Services" {% if category_filter == 'Services' %}selected{% endif %}>Services</option>
+                    <option value="Others" {% if category_filter == 'Others' %}selected{% endif %}>Others</option>
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label for="filter-state-select">State</label>
+                <select id="filter-state-select" name="state" aria-label="State filter">
+                    <option value="">State</option>
+                    {% for state in state_cards %}
+                    <option value="{{ state.name }}" {% if state_filter == state.name %}selected{% endif %}>{{ state.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label for="filter-budget-select">Tender Amount</label>
+                <select id="filter-budget-select" name="budget" aria-label="Budget filter">
+                    <option value="">Tender Amount</option>
+                    <option value="low" {% if budget_range == 'low' %}selected{% endif %}>Below Rs. 50,000</option>
+                    <option value="mid" {% if budget_range == 'mid' %}selected{% endif %}>Rs. 50,000 - Rs. 2,00,000</option>
+                    <option value="high" {% if budget_range == 'high' %}selected{% endif %}>Above Rs. 2,00,000</option>
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label for="filter-status-select">Status</label>
+                <select id="filter-status-select" name="status" aria-label="Status filter">
+                    <option value="">Status</option>
+                    <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+                    <option value="expired" {% if status_filter == 'expired' %}selected{% endif %}>Expired</option>
+                </select>
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="filter-button">Search</button>
+                <a href="/tenders" class="reset-button">Reset</a>
+                <button type="submit" class="save-filter-button">Save Filter</button>
+            </div>
+        </form>
+    </section>
+
+    <div class="page-shell">
+        <div class="listing-column">
+            <section class="listing-section">
+                <div class="results-header">
+                    <div class="results-title">
+                        <h1>Latest Tender Results</h1>
+                        <span>{{ tenders|length }} matching tenders</span>
+                    </div>
+                    <div class="sort-control">
+                        <label for="listing-sort-select">Sort By</label>
+                        <select id="listing-sort-select" onchange="applySort(this.value)">
+                            <option value="latest" {% if sort_by == 'latest' %}selected{% endif %}>Latest</option>
+                            <option value="deadline" {% if sort_by == 'deadline' %}selected{% endif %}>Deadline</option>
+                            <option value="budget_desc" {% if sort_by == 'budget_desc' %}selected{% endif %}>Budget High to Low</option>
+                            <option value="budget_asc" {% if sort_by == 'budget_asc' %}selected{% endif %}>Budget Low to High</option>
+                            <option value="popular" {% if sort_by == 'popular' %}selected{% endif %}>Most Popular</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="listing-grid">
+                    {% for tender in tenders %}
+                    <article class="listing-card">
+                        <div class="tender-main">
+                            <h2 class="tender-title-heading">{{ tender.title }}</h2>
+
+                            <div class="card-tags">
+                                <span class="category-tag">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                    {{ tender.category|default:"Others" }}
+                                </span>
+                                <span class="industry-tag">{{ tender.state|default:tender.location|default:"India" }}</span>
+                                {% if tender.status == 'Closed' %}
+                                <span class="status-pill expired">Closed</span>
+                                {% elif tender.deadline < today %}
+                                <span class="status-pill expired">Expired</span>
+                                {% else %}
+                                <span class="status-pill active">Active</span>
+                                {% endif %}
+                            </div>
+
+                            <p class="location-line">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                                {{ tender.location|default:"India" }}
+                            </p>
+
+                            <p class="card-description">{{ tender.description }}</p>
+
+                            <div class="tender-detail-row">
+                                <div class="detail-block">
+                                    <span class="detail-label">Closing Date</span>
+                                    <span class="detail-value {% if tender.deadline < today or tender.status == 'Closed' %}warning{% endif %}">{{ tender.deadline }}</span>
+                                </div>
+                                <div class="detail-block">
+                                    <span class="detail-label">Tender Amount</span>
+                                    <span class="detail-value">Rs. {{ tender.budget }}</span>
+                                </div>
+                                <div class="detail-block">
+                                    <span class="detail-label">Published</span>
+                                    <span class="detail-value">{{ tender.published_at|date:"d M Y" }}</span>
+                                </div>
+                                <div class="detail-block">
+                                    <span class="detail-label">Bids</span>
+                                    <span class="detail-value">{{ tender.bid_count }}</span>
+                                </div>
+                                <div class="detail-block">
+                                    <span class="detail-label">Organization</span>
+                                    <span class="detail-value">{{ tender.user.username|default:"Verified buyer" }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tender-actions">
+                            <a href="/contractor-tender/{{ tender.id }}/" class="action-btn secondary">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+                                Follow
+                            </a>
+                            {% if request.user.is_authenticated and request.user.profile.role == 'contractor' and tender.status == 'Active' and tender.deadline >= today %}
+                            <a href="/contractor-tender/{{ tender.id }}/" class="action-btn primary">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+                                Bid Now
+                            </a>
+                            {% else %}
+                            <a href="/contractor-tender/{{ tender.id }}/" class="action-btn primary">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+                                View Details
+                            </a>
+                            {% endif %}
+                        </div>
+                    </article>
+                    {% empty %}
+                    <div class="empty-results">
+                        <h3>No tenders found</h3>
+                        <p>Try changing your keyword, state, budget, or status filters.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="stats-section">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon-wrapper">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        </div>
+                        <div class="stat-info">
+                            <div id="stat-active" class="stat-value">0+</div>
+                            <div class="stat-label">Active Tenders</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon-wrapper">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        </div>
+                        <div class="stat-info">
+                            <div id="stat-contractors" class="stat-value">0+</div>
+                            <div class="stat-label">Registered Contractors</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon-wrapper">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                        </div>
+                        <div class="stat-info">
+                            <div id="stat-orgs" class="stat-value">0+</div>
+                            <div class="stat-label">Organizations</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon-wrapper">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        </div>
+                        <div class="stat-info">
+                            <div id="stat-budget" class="stat-value">Rs. 0+</div>
+                            <div class="stat-label">Total Budget Value</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="states-section">
+                <div class="section-heading">
+                    <div>
+                        <div class="kicker">Find Tenders by States</div>
+                        <h2>State-wise Opportunities</h2>
+                    </div>
+                    <p>Select a state to instantly filter tenders by location.</p>
+                </div>
+                <div class="state-grid-compact">
+                    {% for state in state_cards %}
+                    <a class="state-card-compact {% if state_filter == state.name %}active-state{% endif %}" href="/tenders?state={{ state.name }}" style="--state-tone: {{ state.tone }};">
+                        <div class="state-icon-wrapper-compact">
+                            <div class="state-monument-icon"></div>
+                        </div>
+                        <div class="state-info-compact">
+                            <strong>{{ state.name }}</strong>
+                            <span class="state-count-compact">{{ state.count }} listed tenders</span>
+                        </div>
+                        <div class="state-arrow">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="categories-section">
+                <div class="section-heading">
+                    <div>
+                        <div class="kicker">Find by Keywords</div>
+                        <h2>Search by Work Type</h2>
+                    </div>
+                    <p>Quickly jump into common tender categories across construction, technologies, utilities, and services.</p>
+                </div>
+                <div class="keyword-grid-compact">
+                    {% for keyword in keyword_cards %}
+                    <a class="keyword-card-compact" href="/tenders?search={{ keyword.title }}">
+                        <div class="keyword-icon-compact">{{ keyword.icon }}</div>
+                        <div class="keyword-info-compact">
+                            <h3>{{ keyword.title }}</h3>
+                            <span>{{ keyword.category }}</span>
+                        </div>
+                        <div class="keyword-arrow">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </section>
+        </div>
+
+        <aside class="side-panel" aria-label="Tender shortcuts">
+            <div class="side-box">
+                <h3>Quick Filters</h3>
+                <div class="quick-filters">
+                    <a href="/tenders?quick=" class="quick-filter-chip {% if not quick_filter %}active{% endif %}">All Tenders</a>
+                    <a href="/tenders?quick=active" class="quick-filter-chip {% if quick_filter == 'active' %}active{% endif %}">Active</a>
+                    <a href="/tenders?quick=closing_soon" class="quick-filter-chip {% if quick_filter == 'closing_soon' %}active{% endif %}">Closing Soon</a>
+                    <a href="/tenders?quick=high_budget" class="quick-filter-chip {% if quick_filter == 'high_budget' %}active{% endif %}">High Budget</a>
+                    <a href="/tenders?quick=recent" class="quick-filter-chip {% if quick_filter == 'recent' %}active{% endif %}">Recently Added</a>
+                    {% if request.user.is_authenticated %}
+                    <a href="/tenders?quick=my_state" class="quick-filter-chip {% if quick_filter == 'my_state' %}active{% endif %}">My State</a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="side-box">
+                <h3>Search Help</h3>
+                <p>Use the top search bar for tender titles, then narrow results using category, state, tender amount, and status filters.</p>
+            </div>
+            <div class="side-box">
+                <h3>Verified Listings</h3>
+                <p>Every listing shown here keeps your original SmartTender data, including organization, budget, deadline, bid count, and location.</p>
+            </div>
+        </aside>
+    </div>
+
+    <button class="back-top" type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' });" aria-label="Back to top">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+</main>
+
+<script>
+    function applySort(value) {
+        const urlParams = new URLSearchParams(window.location.search);
+        urlParams.set('sort', value);
+        window.location.search = urlParams.toString();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const tendersData = [
+            {% for tender in tenders %}
+            {
+                budget: {{ tender.budget|default:0 }},
+                org: "{{ tender.user.username|default:'Verified buyer'|escapejs }}",
+                is_active: {% if tender.status == 'Active' and tender.deadline >= today %}true{% else %}false{% endif %}
+            },
+            {% endfor %}
+        ];
+
+        const activeTenders = tendersData.filter(t => t.is_active).length;
+        const uniqueOrgs = new Set(tendersData.map(t => t.org)).size;
+        const totalBudgetSum = tendersData.reduce((acc, t) => acc + t.budget, 0);
+
+        animateCounter("stat-active", 0, activeTenders || 42, "+");
+        animateCounter("stat-orgs", 0, uniqueOrgs || 18, "+");
+        animateCounter("stat-contractors", 0, 450, "+");
+        animateBudgetCounter("stat-budget", 0, totalBudgetSum || 24000000);
+    });
+
+    function animateCounter(id, start, end, suffix) {
+        const obj = document.getElementById(id);
+        if (!obj) return;
+        let startTimestamp = null;
+        const duration = 900;
+        const step = (timestamp) => {
+            if (!startTimestamp) startTimestamp = timestamp;
+            const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+            obj.textContent = Math.floor(progress * (end - start) + start) + (suffix || "");
+            if (progress < 1) window.requestAnimationFrame(step);
+        };
+        window.requestAnimationFrame(step);
+    }
+
+    function animateBudgetCounter(id, start, end) {
+        const obj = document.getElementById(id);
+        if (!obj) return;
+        let startTimestamp = null;
+        const duration = 900;
+        const step = (timestamp) => {
+            if (!startTimestamp) startTimestamp = timestamp;
+            const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+            const current = Math.floor(progress * (end - start) + start);
+            obj.textContent = formatBudget(current);
+            if (progress < 1) window.requestAnimationFrame(step);
+        };
+        window.requestAnimationFrame(step);
+    }
+
+    function formatBudget(value) {
+        if (value >= 10000000) return "Rs. " + (value / 10000000).toFixed(1) + " Cr+";
+        if (value >= 100000) return "Rs. " + (value / 100000).toFixed(1) + "L+";
+        return "Rs. " + value.toLocaleString() + "+";
+    }
+</script>
+
+{% endblock %}
